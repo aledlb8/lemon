@@ -1,59 +1,48 @@
-import { redirect } from "next/navigation"
+import { IconLoader2 } from "@tabler/icons-react"
+import { Suspense } from "react"
+import { Dashboard } from "@/features/dashboard/dashboard"
+import { listOwnInvites } from "@/server/admin/invites"
+import { accountInfo } from "@/server/auth/accounts"
+import { pageUser } from "@/server/auth/session"
+import { appOrigin } from "@/server/http/origin"
+import { listMedia, mediaStats } from "@/server/media/queries"
+import type { User } from "@/server/models/user"
+import { pageNumber } from "@/server/pagination"
 
-import { dbConnect } from "@/lib/db"
-import { getSessionUser, ROLE_BANNED } from "@/lib/auth"
-import { MediaModel } from "@/models/Media"
-import { InviteModel } from "@/models/Invite"
-import { DashboardClient } from "@/features/dashboard"
+export const metadata = { title: "Dashboard", robots: { index: false } }
 
-export default async function DashboardPage() {
-  const user = await getSessionUser()
-  if (!user) {
-    redirect("/login")
-  }
-  if (user.role === ROLE_BANNED) {
-    redirect("/login")
-  }
-
-  await dbConnect()
-  const media = await MediaModel.find({ userId: user._id })
-    .sort({ createdAt: -1 })
-    .limit(200)
-    .lean()
-
-  // Fetch user's available (unused) invites
-  const invites = await InviteModel.find({
-    ownedBy: user._id,
-    usedAt: null,
-  })
-    .sort({ createdAt: -1 })
-    .lean()
-
+async function DashboardData({ user, page }: { user: User; page: number }) {
+  const id = user._id
+  const [stats, invitations] = await Promise.all([mediaStats(id), listOwnInvites(id, 1)])
+  const gallery = await listMedia({ userId: id }, page, undefined, stats.total)
   return (
-    <DashboardClient
-      user={{
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        defaultVisibility: user.settings?.defaultVisibility ?? "public",
-        createdAt: user.createdAt.toISOString(),
-        updatedAt: user.updatedAt.toISOString(),
-        hasUploadKey: Boolean(user.uploadKeyHash),
-      }}
-      media={media.map((item) => ({
-        id: item._id.toString(),
-        originalName: item.originalName,
-        contentType: item.contentType,
-        size: item.size,
-        visibility: item.visibility as "public" | "private",
-        createdAt: item.createdAt.toISOString(),
-      }))}
-      invites={invites.map((invite) => ({
-        id: invite._id.toString(),
-        code: invite.code,
-        createdAt: invite.createdAt.toISOString(),
-      }))}
+    <Dashboard
+      user={accountInfo(user)}
+      origin={appOrigin()}
+      stats={stats}
+      invitations={invitations}
+      {...gallery}
     />
+  )
+}
+
+function LoadingDashboard() {
+  return (
+    <div className="text-muted-foreground grid min-h-screen place-content-center">
+      <p className="flex items-center gap-2" aria-live="polite">
+        <IconLoader2 className="size-5 motion-safe:animate-spin" aria-hidden="true" /> Loading
+        dashboard…
+      </p>
+    </div>
+  )
+}
+
+export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+  // Resolve redirects before starting the streamed response.
+  const [user, params] = await Promise.all([pageUser(), searchParams])
+  return (
+    <Suspense fallback={<LoadingDashboard />}>
+      <DashboardData user={user} page={pageNumber(params.page)} />
+    </Suspense>
   )
 }

@@ -1,19 +1,25 @@
-import { useState } from "react"
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 
 export function useCopyToClipboard() {
-  const [isCopied, setIsCopied] = useState(false)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-  const copyToClipboard = async (text: string) => {
+  async function copy(text: string, id = "default") {
     try {
       await navigator.clipboard.writeText(text)
-      setIsCopied(true)
-      setTimeout(() => setIsCopied(false), 2000)
-      return true
-    } catch (error) {
-      console.error("Failed to copy to clipboard:", error)
-      return false
+      clearTimeout(timer.current)
+      setCopiedId(id)
+      timer.current = setTimeout(() => setCopiedId(null), 2000)
+      toast.success("Copied to clipboard.")
+    } catch {
+      setCopiedId(null)
+      toast.error("Clipboard unavailable. Copy the text manually.")
     }
   }
 
-  return { copyToClipboard, isCopied }
+  return { copy, copiedId }
 }

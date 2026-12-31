@@ -1,66 +1,22 @@
-import { NextResponse } from "next/server"
+import { shareXConfig } from "@/lib/sharex"
+import { rotateUploadKey } from "@/server/auth/accounts"
+import { requireUser } from "@/server/auth/session"
+import { appOrigin } from "@/server/http/origin"
+import { enforceLimit } from "@/server/http/rate-limit"
+import { route } from "@/server/http/route"
 
-import { dbConnect } from "@/lib/db"
-import { createUploadKey, getSessionUser, hashUploadKey, isBanned } from "@/lib/auth"
-import { getBaseUrl } from "@/lib/http"
-import { getClientIp, isSameOrigin, rateLimit } from "@/lib/security"
-import { UserModel } from "@/models/User"
-
-export async function GET(request: Request) {
-  const user = await getSessionUser()
-  if (!user || isBanned(user)) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 })
-  }
-  if (!isSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin." }, { status: 403 })
-  }
-
-  const clientIp = getClientIp(request)
-  const rate = rateLimit(`sharex-config:${user._id.toString()}:${clientIp}`, {
-    windowMs: 15 * 60 * 1000,
-    limit: 3,
-  })
-  if (!rate.allowed) {
-    const retryAfter = Math.ceil((rate.resetAt - Date.now()) / 1000)
-    return NextResponse.json(
-      { error: "Too many requests. Try again later." },
-      {
-        status: 429,
-        headers: { "retry-after": retryAfter.toString() },
-      }
-    )
-  }
-
-  const uploadKey = createUploadKey()
-  const uploadKeyHash = hashUploadKey(uploadKey)
-
-  await dbConnect()
-  await UserModel.updateOne({ _id: user._id }, { uploadKeyHash })
-
-  const origin = getBaseUrl(request)
-  const config = {
-    Version: "15.0.0",
-    Name: "Lemon",
-    DestinationType: "ImageUploader, FileUploader",
-    RequestMethod: "POST",
-    RequestType: "POST",
-    RequestURL: `${origin}/api/upload?format=text`,
-    Body: "MultipartFormData",
-    FileFormName: "file",
-    Headers: {
-      "X-Upload-Key": uploadKey,
-    },
-    ResponseType: "Text",
-    URL: "{response}",
-  }
-
-  const content = JSON.stringify(config, null, 2)
-
-  return new Response(content, {
+// Generating a configuration rotates the secret. GET must never perform this action.
+export const POST = route(async () => {
+  const user = await requireUser()
+  const origin = appOrigin()
+  await enforceLimit("sharex", user._id.toString())
+  await enforceLimit("rotateKey", user._id.toString())
+  const uploadKey = await rotateUploadKey(user)
+  return new Response(JSON.stringify(shareXConfig(origin, uploadKey), null, 2), {
     headers: {
       "content-type": "application/octet-stream",
       "content-disposition": 'attachment; filename="lemon.sxcu"',
-      "cache-control": "no-store",
+      "cache-control": "private, no-store",
     },
   })
-}
+})

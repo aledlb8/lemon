@@ -1,125 +1,51 @@
-import { NextResponse, type NextRequest } from "next/server"
-import { del } from "@vercel/blob"
+import { requireUser } from "@/server/auth/session"
+import { readJson } from "@/server/http/body"
+import { HttpError } from "@/server/http/errors"
+import { enforceLimit } from "@/server/http/rate-limit"
+import { json, route } from "@/server/http/route"
+import { canManageMedia, hasPublicSource } from "@/server/media/access"
+import { findMedia } from "@/server/media/queries"
+import { deleteBlob } from "@/server/media/storage"
+import { MediaModel } from "@/server/models/media"
+import { mediaChangeSchema, requireObjectId } from "@/server/validation"
 
-import { dbConnect } from "@/lib/db"
-import { getSessionUser, isAdmin, isBanned } from "@/lib/auth"
-import { getClientIp, isSameOrigin, isValidObjectId, rateLimit } from "@/lib/security"
-import { MediaModel } from "@/models/Media"
+type Context = RouteContext<"/api/media/[id]">
 
-type RouteContext = { params: Promise<{ id: string }> }
-
-export async function PATCH(request: NextRequest, context: RouteContext) {
-  const { id } = await context.params
-  if (!isValidObjectId(id)) {
-    return NextResponse.json({ error: "Invalid id." }, { status: 400 })
-  }
-
-  const user = await getSessionUser()
-  if (!user || isBanned(user)) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 })
-  }
-  if (!isSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin." }, { status: 403 })
-  }
-
-  const clientIp = getClientIp(request)
-  const rate = rateLimit(`update-media:${user._id.toString()}:${clientIp}`, {
-    windowMs: 60 * 1000,
-    limit: 30,
-  })
-  if (!rate.allowed) {
-    const retryAfter = Math.ceil((rate.resetAt - Date.now()) / 1000)
-    return NextResponse.json(
-      { error: "Too many update requests. Try again later." },
-      {
-        status: 429,
-        headers: { "retry-after": retryAfter.toString() },
-      }
-    )
-  }
-
-  await dbConnect()
-  const media = await MediaModel.findById(id)
-  if (!media) {
-    return NextResponse.json({ error: "Not found." }, { status: 404 })
-  }
-
-  if (!isAdmin(user) && media.userId.toString() !== user._id.toString()) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 })
-  }
-
-  let body
-  try {
-    body = await request.json()
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON." }, { status: 400 })
-  }
-
-  const { visibility } = body
-  if (visibility && visibility !== "public" && visibility !== "private") {
-    return NextResponse.json({ error: "Invalid visibility value." }, { status: 400 })
-  }
-
-  if (visibility) {
-    media.visibility = visibility
-    await media.save()
-  }
-
-  const response = NextResponse.json({ ok: true, visibility: media.visibility })
-  response.headers.set("cache-control", "no-store")
-  return response
+async function manageableMedia(context: Context, policy: "deleteMedia" | "updateMedia") {
+  const id = requireObjectId((await context.params).id)
+  const user = await requireUser()
+  await enforceLimit(policy, user._id.toString())
+  const media = await findMedia(id)
+  if (!media) throw new HttpError(404, "Not found.")
+  if (!canManageMedia(user, media.userId)) throw new HttpError(403, "Forbidden.")
+  return media
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
-  const { id } = await context.params
-  if (!isValidObjectId(id)) {
-    return NextResponse.json({ error: "Invalid id." }, { status: 400 })
-  }
-
-  const user = await getSessionUser()
-  if (!user || isBanned(user)) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 })
-  }
-  if (!isSameOrigin(_request)) {
-    return NextResponse.json({ error: "Invalid origin." }, { status: 403 })
-  }
-
-  const clientIp = getClientIp(_request)
-  const rate = rateLimit(`delete-media:${user._id.toString()}:${clientIp}`, {
-    windowMs: 60 * 1000,
-    limit: 20,
-  })
-  if (!rate.allowed) {
-    const retryAfter = Math.ceil((rate.resetAt - Date.now()) / 1000)
-    return NextResponse.json(
-      { error: "Too many delete requests. Try again later." },
-      {
-        status: 429,
-        headers: { "retry-after": retryAfter.toString() },
-      }
+export const PATCH = route<Context>(async (request, context) => {
+  const media = await manageableMedia(context, "updateMedia")
+  const { visibility } = await readJson(request, mediaChangeSchema)
+  if (visibility === "private" && hasPublicSource(media)) {
+    throw new HttpError(
+      409,
+      "An administrator must finish migrating this file before it can be private.",
     )
   }
+  const result = await MediaModel.updateOne(
+    { _id: media._id, visibility: media.visibility },
+    { $set: { visibility } },
+  )
+  if (!result.matchedCount) throw new HttpError(409, "File changed. Please refresh.")
+  return json({ ok: true, visibility })
+})
 
-  await dbConnect()
-  const media = await MediaModel.findById(id)
-  if (!media) {
-    return NextResponse.json({ error: "Not found." }, { status: 404 })
-  }
-
-  if (!isAdmin(user) && media.userId.toString() !== user._id.toString()) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 })
-  }
-
+export const DELETE = route<Context>(async (_, context) => {
+  const media = await manageableMedia(context, "deleteMedia")
   try {
-    await del(media.blobPathname)
+    await deleteBlob(media)
   } catch (error) {
-    console.error("Failed to delete blob", error)
-    return NextResponse.json({ error: "Failed to delete blob." }, { status: 502 })
+    if (error instanceof HttpError) throw error
+    throw new HttpError(502, "Unable to delete the stored file.")
   }
-
-  await MediaModel.deleteOne({ _id: media._id })
-
-  const response = NextResponse.json({ ok: true })
-  response.headers.set("cache-control", "no-store")
-  return response
-}
+  await MediaModel.deleteOne({ _id: media._id, blobUrl: media.blobUrl })
+  return json({ ok: true })
+})

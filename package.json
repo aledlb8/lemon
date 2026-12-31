@@ -1,46 +1,65 @@
 {
   "name": "lemon",
   "version": "0.1.0",
+  "private": true,
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --import tsx --test \"tests/unit/*.test.ts\"",
+    "test:integration": "node --import tsx --test --test-concurrency=1 \"tests/integration/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "check": "bun run lint && bun run typecheck && bun run test",
+    "db:indexes": "tsx scripts/create-indexes.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "media:migrate": "tsx scripts/migrate-media.ts"
   },
   "dependencies": {
-    "@base-ui/react": "^1.1.0",
-    "@tabler/icons-react": "^3.36.1",
-    "@vercel/blob": "^2.0.0",
-    "bcryptjs": "^3.0.3",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "mongoose": "^9.1.3",
-    "next": "16.1.2",
-    "next-themes": "^0.4.6",
-    "radix-ui": "^1.4.3",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "shadcn": "^3.6.3",
-    "sonner": "^2.0.7",
-    "tailwind-merge": "^3.4.0",
-    "tw-animate-css": "^1.4.0"
+    "@node-rs/argon2": "2.2.2",
+    "@radix-ui/react-alert-dialog": "1.2.8",
+    "@radix-ui/react-dialog": "1.3.8",
+    "@radix-ui/react-dropdown-menu": "2.3.3",
+    "@radix-ui/react-slot": "1.5.6",
+    "@tabler/icons-react": "3.65.0",
+    "@vercel/blob": "3.0.1",
+    "bcryptjs": "3.0.3",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "file-type": "22.4.0",
+    "geist": "1.10.0",
+    "mongoose": "9.14.2",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.1.2",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@next/env": "16.5.3",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "mongodb-memory-server-core": "12.1.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.18",
+    "typescript": "7.1.2"
   },
-  "ignoreScripts": [
-    "sharp",
-    "unrs-resolver"
-  ],
   "trustedDependencies": [
     "sharp",
-    "unrs-resolver"
+    "esbuild"
   ]
 }

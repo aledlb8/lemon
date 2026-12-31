@@ -1,15 +1,7 @@
-import { NextResponse } from "next/server"
+import { clearSession } from "@/server/auth/session"
+import { json, route } from "@/server/http/route"
 
-import { clearSession } from "@/lib/auth"
-import { isSameOrigin } from "@/lib/security"
-
-export async function POST(request: Request) {
-  if (!isSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin." }, { status: 403 })
-  }
-
+export const POST = route(async () => {
   await clearSession()
-  const response = NextResponse.json({ ok: true })
-  response.headers.set("cache-control", "no-store")
-  return response
-}
+  return json({ ok: true })
+})

@@ -1,101 +1,65 @@
-"use client"
-
-import * as React from "react"
-
+import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
-  return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
-  )
+type Column<T> = {
+  label: string
+  content: (row: T) => ReactNode
+  align?: "right"
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return (
-    <thead
-      data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
-      {...props}
-    />
-  )
+type TableProps<T> = {
+  label: string
+  rows: T[]
+  columns: Column<T>[]
 }
 
-function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+/** Keep a single set of controls when columns stack on small screens. */
+export function Table<T extends { id: string }>({ label, rows, columns }: TableProps<T>) {
   return (
-    <tbody
-      data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
-      {...props}
-    />
+    <table aria-label={label} className="w-full text-sm max-lg:block">
+      <thead className="border-b max-lg:sr-only">
+        <tr>
+          {columns.map(({ label, align }) => (
+            <th
+              key={label}
+              scope="col"
+              className={cn(
+                "text-muted-foreground h-10 px-2 text-left font-medium whitespace-nowrap",
+                align === "right" && "text-right",
+              )}
+            >
+              {label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="divide-y max-lg:block max-lg:border-t">
+        {rows.map((row) => (
+          <tr key={row.id} className="max-lg:grid max-lg:gap-3 max-lg:py-4 lg:hover:bg-muted/50">
+            {columns.map(({ label, content, align }) => {
+              const value = content(row)
+              return (
+                <td
+                  key={label}
+                  className={cn(
+                    "min-w-0 align-middle wrap-anywhere max-lg:flex max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:text-right lg:p-2",
+                    align === "right" && "lg:text-right",
+                    value == null && "max-lg:hidden",
+                  )}
+                >
+                  <span
+                    className="text-muted-foreground shrink-0 text-xs lg:hidden"
+                    aria-hidden="true"
+                  >
+                    {label}
+                  </span>
+                  <div className="min-w-0">{value}</div>
+                </td>
+              )
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
-}
-
-function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
-  return (
-    <tfoot
-      data-slot="table-footer"
-      className={cn("bg-muted/50 border-t font-medium [&>tr]:last:border-b-0", className)}
-      {...props}
-    />
-  )
-}
-
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
-  return (
-    <tr
-      data-slot="table-row"
-      className={cn("hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors", className)}
-      {...props}
-    />
-  )
-}
-
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
-  return (
-    <th
-      data-slot="table-head"
-      className={cn("text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0", className)}
-      {...props}
-    />
-  )
-}
-
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
-  return (
-    <td
-      data-slot="table-cell"
-      className={cn("p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0", className)}
-      {...props}
-    />
-  )
-}
-
-function TableCaption({
-  className,
-  ...props
-}: React.ComponentProps<"caption">) {
-  return (
-    <caption
-      data-slot="table-caption"
-      className={cn("text-muted-foreground mt-4 text-sm", className)}
-      {...props}
-    />
-  )
-}
-
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
 }

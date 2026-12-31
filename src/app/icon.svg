@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Lemon</title>
+  <rect width="64" height="64" rx="16" fill="#171713"/>
+  <path fill="#adcf70" d="M28 16C20 16 15 12 14 6c8-1 14 3 14 10Z"/>
+  <path fill="#ffbc35" d="M44 10c5-3 9 1 9 5 9 14-5 37-29 37-3 5-11 2-11-3C2 35 19 9 44 10Z"/>
+  <path d="M19 33c2-6 7-11 14-14" fill="none" stroke="#fff2b6" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,35 +1,18 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans } from "next/font/google";
-import { Toaster } from "@/components/ui/sonner";
-import "./globals.css";
-
-const notoSans = Noto_Sans({ variable: "--font-sans" })
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { GeistMono } from "geist/font/mono"
+import { GeistSans } from "geist/font/sans"
+import type { Metadata } from "next"
+import { Toaster } from "@/components/ui/sonner"
+import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Lemon",
+  title: { default: "Lemon", template: "%s · Lemon" },
   description: "Invite-only ShareX uploader with private galleries.",
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${notoSans.variable} dark`}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}
-      >
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className="min-h-screen font-sans antialiased">
         {children}
         <Toaster />
       </body>

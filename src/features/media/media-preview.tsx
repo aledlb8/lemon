@@ -1,0 +1,104 @@
+"use client"
+
+import { IconFileText, IconPhotoOff, IconPlayerPlayFilled } from "@tabler/icons-react"
+import Image from "next/image"
+import { useEffect, useRef, useState } from "react"
+import type { MediaItem } from "@/lib/contracts"
+import { fileExtension, previewKind } from "@/lib/media"
+import { cn } from "@/lib/utils"
+
+type PreviewProps = {
+  item: MediaItem
+  mode?: "card" | "dialog" | "page"
+}
+
+function VideoThumbnail({ src }: { src: string }) {
+  const container = useRef<HTMLSpanElement>(null)
+  const [visible, setVisible] = useState(false)
+
+  // Defer metadata and the first frame until the card actually enters the viewport.
+  useEffect(() => {
+    if (!container.current) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setVisible(true)
+        observer.disconnect()
+      }
+    })
+    observer.observe(container.current)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <span ref={container} className="bg-muted/50 relative grid h-full place-items-center">
+      {visible && (
+        <video
+          src={`${src}#t=0.1`}
+          inert
+          playsInline
+          muted
+          preload="metadata"
+          className="pointer-events-none absolute inset-0 size-full object-cover"
+        />
+      )}
+      <span className="bg-background/90 relative grid size-12 place-items-center rounded-full shadow motion-safe:transition-transform motion-safe:group-hover:scale-105">
+        <IconPlayerPlayFilled className="size-5" />
+      </span>
+    </span>
+  )
+}
+
+export function MediaPreview({ item, mode = "page" }: PreviewProps) {
+  const [failed, setFailed] = useState(false)
+  const kind = previewKind(item.contentType)
+  const compact = mode === "card"
+  const src = `/api/media/${item.id}/preview`
+
+  if (!kind || failed) {
+    return (
+      <span className="bg-muted/30 text-muted-foreground flex h-full min-h-36 flex-col items-center justify-center gap-3 rounded-lg p-4 text-center text-sm">
+        {failed ? <IconPhotoOff className="size-9" /> : <IconFileText className="size-9" />}
+        <span>
+          {failed ? "Preview unavailable" : fileExtension(item.originalName).toUpperCase()}
+        </span>
+        {!compact && <span>Download the file to open it.</span>}
+      </span>
+    )
+  }
+
+  if (kind === "video") {
+    if (compact) return <VideoThumbnail src={src} />
+
+    return (
+      // biome-ignore lint/a11y/useMediaCaption: Uploaded videos do not include a separate caption track.
+      <video
+        src={src}
+        controls
+        playsInline
+        preload="metadata"
+        onError={() => setFailed(true)}
+        aria-label={item.originalName}
+        className="mx-auto max-h-[min(75dvh,calc(100dvh-7rem))] w-full object-contain"
+      />
+    )
+  }
+
+  // Direct, unoptimized requests retain session cookies and bypass Next's shared image cache.
+  return (
+    <span className={cn("relative block w-full", compact ? "h-full" : "h-[min(65dvh,48rem)]")}>
+      <Image
+        src={compact ? `${src}?size=thumb` : src}
+        alt={item.originalName}
+        fill
+        unoptimized
+        loading={compact ? "lazy" : "eager"}
+        onError={() => setFailed(true)}
+        className={
+          compact
+            ? "object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
+            : "object-contain"
+        }
+      />
+    </span>
+  )
+}
