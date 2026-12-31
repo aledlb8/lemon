@@ -28,6 +28,7 @@ export type MediaItem = {
 export type MediaStats = {
   total: number
   totalSize: number
+  favoriteCount: number
   publicCount: number
   imageCount: number
   videoCount: number

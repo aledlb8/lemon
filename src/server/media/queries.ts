@@ -28,7 +28,11 @@ export function mediaInfo(item: Media): MediaItem {
   }
 }
 
-type MediaFilter = { userId: Types.ObjectId; visibility?: "public" }
+type MediaFilter = {
+  userId: Types.ObjectId
+  visibility?: "public"
+  _id?: { $in: Types.ObjectId[] }
+}
 
 export async function listMedia(
   filter: MediaFilter,
@@ -55,6 +59,7 @@ export async function mediaStats(userId: Types.ObjectId): Promise<MediaStats> {
           _id: null,
           total: { $sum: 1 },
           totalSize: { $sum: "$size" },
+          favoriteCount: { $sum: { $cond: ["$favorite", 1, 0] } },
           publicCount: { $sum: { $cond: [{ $eq: ["$visibility", "public"] }, 1, 0] } },
           imageCount: { $sum: { $cond: [{ $in: ["$contentType", IMAGE_TYPES] }, 1, 0] } },
           videoCount: { $sum: { $cond: [{ $in: ["$contentType", VIDEO_TYPES] }, 1, 0] } },
@@ -66,6 +71,7 @@ export async function mediaStats(userId: Types.ObjectId): Promise<MediaStats> {
   return {
     total: stats?.total ?? 0,
     totalSize: stats?.totalSize ?? 0,
+    favoriteCount: stats?.favoriteCount ?? 0,
     publicCount: stats?.publicCount ?? 0,
     imageCount: stats?.imageCount ?? 0,
     videoCount: stats?.videoCount ?? 0,

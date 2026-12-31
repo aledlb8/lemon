@@ -203,6 +203,7 @@ for (const replica of [false, true]) {
         assert.deepEqual(stats, {
           total: 207,
           totalSize: 20700,
+          favoriteCount: 0,
           publicCount: 103,
           imageCount: 207,
           videoCount: 0,

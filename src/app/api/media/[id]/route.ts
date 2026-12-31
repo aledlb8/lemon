@@ -6,6 +6,7 @@ import { json, route } from "@/server/http/route"
 import { canManageMedia, hasPublicSource } from "@/server/media/access"
 import { findMedia } from "@/server/media/queries"
 import { deleteBlob } from "@/server/media/storage"
+import { CollectionModel } from "@/server/models/collection"
 import { MediaModel } from "@/server/models/media"
 import { mediaChangeSchema, requireObjectId } from "@/server/validation"
 
@@ -46,6 +47,11 @@ export const DELETE = route<Context>(async (_, context) => {
     if (error instanceof HttpError) throw error
     throw new HttpError(502, "Unable to delete the stored file.")
   }
-  await MediaModel.deleteOne({ _id: media._id, blobUrl: media.blobUrl })
+  const deleted = await MediaModel.deleteOne({ _id: media._id, blobUrl: media.blobUrl })
+  if (!deleted.deletedCount) throw new HttpError(409, "File changed. Please refresh.")
+  await CollectionModel.updateMany(
+    { userId: media.userId, mediaIds: media._id },
+    { $pull: { mediaIds: media._id } },
+  )
   return json({ ok: true })
 })

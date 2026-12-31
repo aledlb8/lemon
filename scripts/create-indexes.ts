@@ -1,6 +1,7 @@
 import { loadEnvConfig } from "@next/env"
 import mongoose from "mongoose"
 import { dbConnect } from "@/server/db"
+import { CollectionModel } from "@/server/models/collection"
 import { InviteModel } from "@/server/models/invite"
 import { MediaModel } from "@/server/models/media"
 import { RateLimitModel } from "@/server/models/rate-limit"
@@ -14,7 +15,14 @@ async function main() {
   await dbConnect()
 
   // createIndexes is additive. Never remove indexes managed by the operator.
-  for (const model of [UserModel, InviteModel, SessionModel, MediaModel, RateLimitModel]) {
+  for (const model of [
+    UserModel,
+    InviteModel,
+    SessionModel,
+    MediaModel,
+    CollectionModel,
+    RateLimitModel,
+  ]) {
     console.log(`Checking ${model.collection.name}`)
     await model.createIndexes()
   }

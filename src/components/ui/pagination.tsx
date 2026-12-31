@@ -7,7 +7,8 @@ export function Pagination({ basePath, pagination }: { basePath: string; paginat
   const { page, pageSize, total } = pagination
   if (total <= pageSize) return null
   const pages = Math.ceil(total / pageSize)
-  const href = (target: number) => (target === 1 ? basePath : `${basePath}?page=${target}`)
+  const href = (target: number) =>
+    target === 1 ? basePath : `${basePath}${basePath.includes("?") ? "&" : "?"}page=${target}`
   return (
     <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-4">
       {page > 1 && (

@@ -16,6 +16,8 @@ const policies = {
   sharex: { limit: 3, windowMs: 15 * MINUTE },
   uploadIp: { limit: 15, windowMs: MINUTE },
   uploadUser: { limit: 20, windowMs: MINUTE },
+  organizeMedia: { limit: 90, windowMs: MINUTE },
+  editCollection: { limit: 60, windowMs: MINUTE },
   updateMedia: { limit: 30, windowMs: MINUTE },
   deleteMedia: { limit: 20, windowMs: MINUTE },
   createInvite: { limit: 10, windowMs: 60 * MINUTE },
