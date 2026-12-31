@@ -41,7 +41,7 @@ export function LibrarySearch({ query }: { query: LibraryQuery }) {
   return (
     <search>
       <form
-        className="bg-muted/65 focus-within:ring-ring flex h-11 w-full items-center gap-2 rounded-xl border border-transparent px-3 focus-within:ring-2 sm:max-w-lg"
+        className="bg-muted/65 focus-within:ring-ring flex h-11 w-full items-center gap-2 rounded-xl border border-transparent px-3 focus-within:ring-2 md:max-w-lg"
         onSubmit={(e) => {
           e.preventDefault()
           search(text)
@@ -96,7 +96,7 @@ export function LibraryFilters({ query }: { query: LibraryQuery }) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <nav
         aria-label="File type"
-        className="bg-muted flex w-full items-center gap-0.5 rounded-xl p-1 sm:w-auto"
+        className="bg-muted grid w-full grid-cols-4 items-center gap-0.5 rounded-xl p-1 sm:w-auto"
       >
         {(Object.keys(kinds) as LibraryQuery["kind"][]).map((key) => (
           <Link
@@ -106,7 +106,7 @@ export function LibraryFilters({ query }: { query: LibraryQuery }) {
             scroll={false}
             aria-current={query.kind === key ? "page" : undefined}
             className={cn(
-              "min-w-0 flex-1 rounded-[.55rem] px-1.5 py-2 text-center text-[.82rem] font-medium whitespace-nowrap transition-colors sm:px-3",
+              "min-w-0 rounded-[.55rem] px-1.5 py-2 text-center text-[.8125rem] font-medium whitespace-nowrap transition-colors sm:px-2.5",
               query.kind === key
                 ? "bg-card shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
@@ -116,10 +116,10 @@ export function LibraryFilters({ query }: { query: LibraryQuery }) {
           </Link>
         ))}
       </nav>
-      <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto">
+      <div className="grid w-full grid-cols-[1fr_1.15fr] items-center gap-2 sm:flex sm:w-auto sm:gap-3">
         <label className="relative">
           <select
-            className="h-9 appearance-none rounded-lg border bg-card pr-8 pl-3 text-[.825rem] font-medium"
+            className="h-10 w-full appearance-none rounded-lg sm:h-9 sm:w-auto border bg-card pr-8 pl-3 text-[.825rem] font-medium"
             aria-label="Filter by visibility"
             value={query.visibility}
             onChange={(event) =>
@@ -141,7 +141,7 @@ export function LibraryFilters({ query }: { query: LibraryQuery }) {
         <label className="relative">
           <IconArrowsSort className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <select
-            className="h-9 appearance-none rounded-lg border bg-card pr-7 pl-8 text-[.825rem] font-medium"
+            className="h-10 w-full appearance-none rounded-lg sm:h-9 sm:w-auto border bg-card pr-7 pl-8 text-[.825rem] font-medium"
             aria-label="Sort files"
             value={query.sort}
             onChange={(event) =>

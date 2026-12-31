@@ -154,7 +154,7 @@ function Links({
       <div className="grow basis-10" />
       <nav
         aria-label="Account"
-        className="grid gap-1 border-t pt-4 [&_a]:justify-start [&_button]:justify-start"
+        className="grid gap-1 border-t pt-4 [&_a]:justify-start [&_button:not([aria-label])]:justify-start"
       >
         <Dialog
           title="Upload settings"
@@ -198,7 +198,7 @@ function Links({
         )}
         <div className="mt-1 flex items-center justify-between">
           <SignOut />
-          <ThemeToggle className="px-2.5" />
+          <ThemeToggle />
         </div>
       </nav>
     </>

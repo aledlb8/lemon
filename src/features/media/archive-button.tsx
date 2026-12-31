@@ -73,7 +73,7 @@ export function ArchiveButton({ items, name, label = "Download ZIP", compact = f
       {active ? (
         <>
           <IconX />
-          Cancel{" "}
+          <span className={compact ? "sr-only" : undefined}>Cancel</span>
           <span aria-live="polite">
             {progress}/{items.length}
           </span>

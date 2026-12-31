@@ -39,14 +39,14 @@ export function Dashboard(props: DashboardProps) {
     <div className="mx-auto grid max-w-[112rem] grid-cols-[minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
       <DesktopNav {...nav} />
       <div className="bg-card min-h-dvh min-w-0 lg:border-l">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-6 lg:flex-nowrap lg:gap-6 lg:px-8 lg:py-5 xl:px-10">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-6 md:flex-nowrap md:gap-5 lg:gap-6 lg:px-8 lg:py-5 xl:px-10">
           <div className="flex items-center gap-1 lg:hidden">
             <MobileNav {...nav} />
             <Link href="/dashboard" aria-label="Lemon">
               <LemonMark className="size-8" />
             </Link>
           </div>
-          <div className="order-last w-full min-w-0 lg:order-none">
+          <div className="order-last w-full min-w-0 md:order-none md:flex-1">
             <LibrarySearch key={query.q} query={query} />
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -65,7 +65,7 @@ export function Dashboard(props: DashboardProps) {
             <AccountDialog user={user} stats={stats} />
           </div>
         </header>
-        <main className="flex min-w-0 flex-col gap-6 px-4 py-7 sm:px-6 lg:gap-7 lg:px-8 lg:py-9 xl:px-10">
+        <main className="@container flex min-w-0 flex-col gap-6 px-4 py-7 sm:px-6 lg:gap-7 lg:px-8 lg:py-9 xl:px-10">
           <LibraryGrid
             key={`${libraryHref(query)}:${pagination.page}`}
             {...props}

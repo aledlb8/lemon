@@ -35,6 +35,7 @@ export function Refresh() {
   return (
     <Button
       variant="ghost"
+      className="max-sm:size-9"
       aria-label="Refresh"
       title="Refresh"
       size="icon"

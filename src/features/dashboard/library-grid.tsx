@@ -41,6 +41,7 @@ import { AddFiles } from "./collection-form"
 import { FileDetails } from "./file-details"
 import { LibraryFilters } from "./library-filters"
 import { Refresh } from "./navigation"
+import styles from "./selection.module.css"
 
 type GridProps = {
   media: LibraryItem[]
@@ -159,7 +160,7 @@ export function LibraryGrid({
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2.5">
             {collection && (
@@ -183,11 +184,15 @@ export function LibraryGrid({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Refresh />
           {media.length > 0 && (
-            <Button variant="outline" onClick={() => (selecting ? finish() : start())}>
-              <IconSquareCheck />
+            <Button
+              variant="outline"
+              className="max-sm:gap-1.5 max-sm:px-2.5 max-sm:text-[.8125rem]"
+              onClick={() => (selecting ? finish() : start())}
+            >
+              <IconSquareCheck className={collection ? "max-[370px]:hidden" : undefined} />
               {selecting ? "Cancel" : "Select"}
             </Button>
           )}
@@ -199,46 +204,54 @@ export function LibraryGrid({
       <LibraryFilters query={query} />
       {selecting && (
         <fieldset
-          className="bg-card sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-xl border p-2 shadow-lg"
+          className="bg-card sticky top-2 z-20 grid min-w-0 grid-cols-[1fr_auto_auto] items-center gap-1.5 rounded-xl border p-2 shadow-lg @[45rem]:flex @[45rem]:gap-2"
           aria-label="Selection"
         >
-          <span className="mr-auto px-2 text-sm font-semibold" aria-live="polite">
+          <span
+            className="mr-auto px-1 text-[.8125rem] font-semibold @[22rem]:px-2 @[22rem]:text-sm"
+            aria-live="polite"
+          >
             {picked.length} selected
           </span>
           <Button size="sm" variant="ghost" onClick={toggleAll}>
             <IconSelectAll />
             {all ? "Clear" : "Select page"}
           </Button>
-          <ArchiveButton
-            items={selected}
-            name={collection?.name ?? "Lemon selection"}
-            label="ZIP"
-            compact
-          />
-          <Button size="sm" variant="outline" disabled={!picked.length || pending} onClick={star}>
-            {starred ? <IconStarOff /> : <IconStar />}
-            {starred ? "Unstar" : "Star"}
-          </Button>
-          {collection && (
+          <div className={styles.actions}>
+            <ArchiveButton
+              items={selected}
+              name={collection?.name ?? "Lemon selection"}
+              label="ZIP"
+              compact
+            />
+            <Button size="sm" variant="outline" disabled={!picked.length || pending} onClick={star}>
+              {starred ? <IconStarOff /> : <IconStar />}
+              {starred ? "Unstar" : "Star"}
+            </Button>
+            {collection && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!picked.length || pending}
+                onClick={() => remove(picked)}
+              >
+                <IconFolderMinus />
+                Remove
+              </Button>
+            )}
             <Button
               size="sm"
-              variant="outline"
+              variant="lemon"
               disabled={!picked.length || pending}
-              onClick={() => remove(picked)}
+              aria-label="Add to collection"
+              onClick={() => setAdd(picked)}
             >
-              <IconFolderMinus />
-              Remove
+              <IconFolderPlus />
+              <span>
+                Add<span className="hidden @[28rem]:inline"> to collection</span>
+              </span>
             </Button>
-          )}
-          <Button
-            size="sm"
-            variant="lemon"
-            disabled={!picked.length || pending}
-            onClick={() => setAdd(picked)}
-          >
-            <IconFolderPlus />
-            Add to collection
-          </Button>
+          </div>
           <Button size="icon" variant="ghost" aria-label="End selection" onClick={finish}>
             <IconX />
           </Button>

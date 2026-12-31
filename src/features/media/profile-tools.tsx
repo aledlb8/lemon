@@ -29,14 +29,16 @@ export function ProfileTools({ path, showPrivate }: { path: string; showPrivate:
           </p>
         </div>
       </div>
-      <Button asChild size="sm" variant="outline">
-        <Link prefetch={false} href={showPrivate ? `${path}?view=public` : path}>
-          {showPrivate ? "View as visitor" : "Show all files"}
-        </Link>
-      </Button>
-      <Button size="sm" onClick={() => copy(new URL(path, location.origin).href)}>
-        {copiedId ? <IconCheck /> : <IconCopy />}Copy profile link
-      </Button>
+      <div className="flex items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1 max-sm:[&>*]:px-1.5">
+        <Button asChild size="sm" variant="outline">
+          <Link prefetch={false} href={showPrivate ? `${path}?view=public` : path}>
+            {showPrivate ? "View as visitor" : "Show all files"}
+          </Link>
+        </Button>
+        <Button size="sm" onClick={() => copy(new URL(path, location.origin).href)}>
+          {copiedId ? <IconCheck /> : <IconCopy className="max-[360px]:hidden" />}Copy profile link
+        </Button>
+      </div>
     </section>
   )
 }

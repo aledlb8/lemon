@@ -41,7 +41,10 @@ function Sharing({ collection, origin, sharedCount }: Props) {
       title="Share collection"
       description="Anyone with the link can see the name, description and public files. Changes appear here automatically."
       trigger={
-        <Button variant={url ? "default" : "outline"}>
+        <Button
+          variant={url ? "default" : "outline"}
+          className="max-sm:gap-1.5 max-sm:px-2.5 max-sm:text-[.8125rem]"
+        >
           <IconShare />
           {url ? "Manage link" : "Share"}
         </Button>
