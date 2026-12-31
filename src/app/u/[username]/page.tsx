@@ -1,5 +1,6 @@
 import { IconUpload, IconUser } from "@tabler/icons-react"
 import { notFound } from "next/navigation"
+import { PublicHeader } from "@/components/public-header"
 import { Gallery } from "@/features/media/gallery"
 import { getSessionUser } from "@/server/auth/session"
 import { dbConnect } from "@/server/db"
@@ -36,20 +37,23 @@ export default async function UserGalleryPage({
   const total = gallery.pagination.total
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-5 py-8 lg:py-12">
-      <header className="flex items-center gap-3 border-b pb-6">
-        <div className="bg-primary/10 text-primary grid size-16 shrink-0 place-items-center rounded-full">
-          <IconUser className="size-8" />
-        </div>
-        <div className="min-w-0 space-y-1">
-          <h1 className="break-all text-3xl font-semibold tracking-tight">@{owner.username}</h1>
-          <p className="text-muted-foreground flex items-center gap-2 text-sm">
-            <IconUpload className="size-4" />
-            {total} upload{total === 1 ? "" : "s"}
-          </p>
-        </div>
-      </header>
-      <Gallery {...gallery} showVisibility={showVisibility} basePath={`/u/${owner.username}`} />
-    </main>
+    <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-8">
+      <PublicHeader signedIn={!!viewer} />
+      <main className="flex w-full flex-col gap-8 py-10">
+        <header className="flex items-center gap-3 border-b pb-6">
+          <div className="bg-primary/10 text-primary grid size-16 shrink-0 place-items-center rounded-full">
+            <IconUser className="size-8" />
+          </div>
+          <div className="min-w-0 space-y-1">
+            <h1 className="break-all text-3xl font-semibold tracking-tight">@{owner.username}</h1>
+            <p className="text-muted-foreground flex items-center gap-2 text-sm">
+              <IconUpload className="size-4" />
+              {total} upload{total === 1 ? "" : "s"}
+            </p>
+          </div>
+        </header>
+        <Gallery {...gallery} showVisibility={showVisibility} basePath={`/u/${owner.username}`} />
+      </main>
+    </div>
   )
 }

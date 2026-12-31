@@ -37,7 +37,7 @@ async function seed(uri: string) {
       passwordHash,
     })
     await UserModel.insertMany(
-      ["author", "reader", "sender", "filmer"].map((username) => ({
+      ["author", "reader", "sender", "filmer", "designer", "curator"].map((username) => ({
         email: `${username}@example.test`,
         username,
         passwordHash,
