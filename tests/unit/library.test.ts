@@ -17,6 +17,7 @@ test("library URLs round-trip combined filters without retaining a stale page", 
     starred: "1",
     page: "9",
   })
+  assert.equal(libraryQuery({ q: "lake\0como" }).q, "lake como")
   const url = new URL(libraryHref(query), "https://example.test")
   assert.equal(url.searchParams.get("page"), null)
   assert.deepEqual(libraryQuery(url.searchParams), query)

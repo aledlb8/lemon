@@ -79,6 +79,7 @@ test("reviewing, retrying and organizing a browser batch never rotates the Share
     })
     await button(page, "Upload 2 files").click()
     await expect(dialog).toContainText("Test interruption")
+    await expect(dialog.getByRole("button", { name: "public", exact: true })).toBeDisabled()
     expect(app.files.size).toBe(baseline + 1)
     await button(page, "Retry remaining").click()
     await expect(dialog).toContainText("2 files saved")

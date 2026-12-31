@@ -47,7 +47,7 @@ function value(params: Input, key: string) {
 export function libraryQuery(params: Input): LibraryQuery {
   const visibility = value(params, "visibility")
   return {
-    q: value(params, "q").trim().slice(0, SEARCH_LENGTH),
+    q: value(params, "q").replaceAll("\0", " ").trim().slice(0, SEARCH_LENGTH),
     collection: value(params, "collection"),
     starred: value(params, "starred") === "1",
     visibility: visibility === "private" || visibility === "public" ? visibility : "all",

@@ -71,7 +71,7 @@ function FileRow({ entry, busy, remove }: { entry: Entry; busy: boolean; remove:
     <li className="flex items-center gap-2.5 py-2">
       <Thumbnail file={file} />
       <div className="min-w-0 flex-1 text-sm">
-        {media ? (
+        {media && !busy ? (
           <Link
             prefetch={false}
             href={`/file/${media.id}`}
@@ -121,6 +121,7 @@ export function WebUpload({ defaultVisibility, collection, open, setOpen }: Prop
   const access = visibility ?? defaultVisibility
   const done = queue.filter((e) => e.status === "done").length
   const finished = done > 0 && done === queue.length
+  const hasSavedFile = queue.some((entry) => entry.media)
 
   function choose(files: File[]) {
     if (busy || !files.length) return
@@ -147,6 +148,7 @@ export function WebUpload({ defaultVisibility, collection, open, setOpen }: Prop
 
   async function upload() {
     if (busy || !queue.length) return
+    setVisibility(access)
     setBusy(true)
     const saved = new Map<number, MediaItem>()
     try {
@@ -265,7 +267,7 @@ export function WebUpload({ defaultVisibility, collection, open, setOpen }: Prop
           </ul>
         )}
         {!finished && (
-          <fieldset className="space-y-2" disabled={busy}>
+          <fieldset className="space-y-2" disabled={busy || hasSavedFile}>
             <legend className="mb-2 text-sm font-medium">Visibility</legend>
             <div className="flex gap-2">
               {VISIBILITIES.map((value) => (
@@ -288,6 +290,11 @@ export function WebUpload({ defaultVisibility, collection, open, setOpen }: Prop
                   ? "Visible on your profile and through the active collection link."
                   : "Anyone can view these files on your public profile."}
             </p>
+            {hasSavedFile && !busy && (
+              <p className="text-muted-foreground text-xs">
+                Retries keep this visibility. You can change individual files in the library.
+              </p>
+            )}
           </fieldset>
         )}
         <div className="flex flex-wrap items-center justify-end gap-2">
