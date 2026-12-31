@@ -51,7 +51,7 @@ export function GiftDialog({ wave = false }: { wave?: boolean }) {
           : "Give a registered user codes to share with others."
       }
     >
-      <form className="grid gap-4" onSubmit={submit}>
+      <form method="post" className="grid gap-4" onSubmit={submit}>
         {!wave && (
           <FormInput
             name="username"

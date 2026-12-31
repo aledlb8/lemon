@@ -23,7 +23,7 @@ function UsernameEditor({ username, onClose }: { username: string; onClose: () =
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4">
+    <form method="post" onSubmit={submit} className="grid gap-3 rounded-lg border p-4">
       <FormInput
         label="New username"
         name="username"
@@ -62,7 +62,7 @@ function PasswordEditor({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4">
+    <form method="post" onSubmit={submit} className="grid gap-3 rounded-lg border p-4">
       <FormInput
         name="currentPassword"
         label="Current password"

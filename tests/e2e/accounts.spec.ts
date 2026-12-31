@@ -1,6 +1,21 @@
 import { testInvite, testPassword } from "../support/app"
 import { expect, signIn, test } from "./fixtures"
 
+test("account forms keep credentials out of URLs before hydration", async ({ browser, app }) => {
+  const context = await browser.newContext({ baseURL: app.origin, javaScriptEnabled: false })
+  try {
+    const page = await context.newPage()
+    for (const path of ["/login", "/register"]) {
+      await page.goto(path)
+      await expect(page.getByText("Enable JavaScript", { exact: false })).toBeVisible()
+      await expect(page.locator("form")).toBeHidden()
+      await expect(page.locator("form")).toHaveAttribute("method", "post")
+    }
+  } finally {
+    await context.close()
+  }
+})
+
 test("a phone user can register, edit the account, revoke other sessions and sign out", async ({
   page,
   browser,

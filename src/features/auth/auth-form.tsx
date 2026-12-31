@@ -82,9 +82,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               {register ? "You’ll need an invite code to join." : "Sign in to manage your uploads."}
             </p>
           </div>
+          <p className="text-muted-foreground hidden text-center text-sm noscript:block">
+            Enable JavaScript to sign in or create an account.
+          </p>
           <form
+            method="post"
             onSubmit={submit}
-            className="bg-card flex min-w-0 flex-col gap-4 rounded-2xl border p-6 shadow-sm"
+            className="bg-card flex min-w-0 flex-col gap-4 rounded-2xl border p-6 shadow-sm noscript:hidden"
           >
             {register ? (
               <>
