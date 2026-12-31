@@ -42,17 +42,17 @@ const shortcuts = [
 export default async function HomePage() {
   if (await getSessionUser()) redirect("/dashboard")
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[85rem] flex-col px-5 sm:px-10 lg:px-16">
+    <div className="mx-auto flex min-h-dvh max-w-[85rem] flex-col px-4 sm:px-8 lg:px-16">
       <header className="flex items-center justify-between gap-2 py-5 sm:py-7">
-        <Brand className="max-sm:text-[1.4rem] max-sm:[&_img]:size-8" />
+        <Brand className="text-xl min-[360px]:text-[1.4rem] sm:text-[1.7rem] max-sm:[&_img]:size-8" />
         <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
-          <Button asChild variant="ghost" className="hidden md:inline-flex">
+          <Button asChild variant="ghost" className="hidden md:inline-flex md:max-lg:px-2">
             <Link href="/studio">
               <IconWand />
               Studio
             </Link>
           </Button>
-          <Button asChild variant="ghost" className="hidden md:inline-flex">
+          <Button asChild variant="ghost" className="hidden md:inline-flex md:max-lg:px-2">
             <Link href="/c/italy">Sample collection</Link>
           </Button>
           <ThemeToggle className="hidden sm:inline-flex" />
@@ -60,7 +60,10 @@ export default async function HomePage() {
           <Button asChild variant="ghost" className="max-sm:px-2">
             <Link href="/login">Sign in</Link>
           </Button>
-          <Button asChild className="rounded-full max-sm:h-9 max-sm:px-3">
+          <Button
+            asChild
+            className="rounded-full max-sm:h-9 max-sm:px-3 max-[360px]:text-[.8125rem]"
+          >
             <Link href="/register">
               Get started <IconArrowUpRight className="hidden sm:block" />
             </Link>
@@ -68,13 +71,13 @@ export default async function HomePage() {
         </nav>
       </header>
       <main className="flex grow flex-col justify-center">
-        <div className="grid items-center gap-8 pt-10 pb-16 md:grid-cols-[1fr_1fr] md:gap-3 md:pt-8 lg:gap-8 lg:pb-20">
+        <div className="grid items-center gap-6 pt-7 pb-12 sm:pt-10 md:grid-cols-2 md:gap-4 md:pt-6 md:pb-14 lg:gap-8 lg:pt-8 lg:pb-16">
           <section className="max-md:text-center">
-            <h1 className="text-[clamp(3rem,11.5vw,5.4rem)] font-[650] leading-[1.02] tracking-[-.075em] md:text-[clamp(3.15rem,6.15vw,5.4rem)]">
+            <h1 className="text-[clamp(2.4rem,12.8vw,4.75rem)] font-[650] leading-[1.05] tracking-[-.055em] md:text-[clamp(3rem,6.1vw,5.4rem)]">
               Your shots,
               <br />
               made to{" "}
-              <em className="font-editorial relative inline-block font-[480] tracking-[-.065em]">
+              <em className="font-editorial relative inline-block font-[480] tracking-[-.05em]">
                 share.
                 <svg
                   aria-hidden="true"
@@ -86,11 +89,11 @@ export default async function HomePage() {
                 </svg>
               </em>
             </h1>
-            <p className="text-muted-foreground mt-8 max-w-md text-[1.05rem] leading-relaxed text-pretty max-md:mx-auto sm:text-lg lg:text-xl">
+            <p className="text-muted-foreground mt-6 max-w-md text-base leading-relaxed text-pretty max-md:mx-auto sm:mt-8 sm:text-lg lg:text-xl">
               A home for your screenshots and files. Mark up an image, organize your favorites, and
               share a collection with one link.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 max-md:justify-center">
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 max-[450px]:flex-col max-md:justify-center sm:mt-8 lg:gap-x-5">
               <Button
                 asChild
                 variant="lemon"
@@ -115,7 +118,7 @@ export default async function HomePage() {
             <Link
               key={tool}
               href={`/studio?tool=${tool}`}
-              className="group flex min-w-0 items-center gap-4 rounded-xl p-2.5 transition-colors hover:bg-muted lg:px-4"
+              className="group flex min-w-0 items-center gap-4 rounded-xl p-2.5 transition-colors hover:bg-muted md:max-lg:flex-col md:max-lg:items-start md:max-lg:gap-3 lg:px-4"
             >
               <span
                 className={`${color} text-ink grid size-11 shrink-0 place-items-center rounded-[.9rem] transition-transform group-hover:-rotate-6`}
@@ -127,9 +130,7 @@ export default async function HomePage() {
                   {title}
                   <IconArrowUpRight className="size-4 shrink-0 opacity-50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
-                <span className="text-muted-foreground mt-0.5 block text-sm text-pretty">
-                  {text}
-                </span>
+                <span className="text-muted-foreground mt-1 block text-sm text-pretty">{text}</span>
               </span>
             </Link>
           ))}

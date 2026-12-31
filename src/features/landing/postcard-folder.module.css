@@ -13,7 +13,6 @@
   inset: 31% 11% 13%;
   position: absolute;
   transform: rotate(4deg);
-  perspective: 110cqw;
 }
 .back,
 .pocket {
@@ -79,14 +78,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 7.5%;
-  inset: 33% -1.5% 0;
+  inset: 32% -2% 0;
   background: linear-gradient(168deg, #fff081 0%, #ffe553 17%, #ffdc2c 67%, #ffce19);
   box-shadow:
     0 -1.4cqw 2.5cqw -0.6cqw #64430035,
     inset 0 2px 2px #fff8bd,
     inset 0 -2px 2px #b3792340;
   transform-origin: bottom;
-  transform: rotateX(-8deg);
   transition: transform 0.45s ease;
 }
 .label {
@@ -104,7 +102,7 @@
   gap: 1cqw;
 }
 .label > :last-child {
-  font-size: 1.8cqw;
+  font-size: max(0.5rem, 1.8cqw);
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -129,7 +127,7 @@
   align-items: center;
   justify-content: center;
   position: absolute;
-  bottom: -0.2rem;
+  bottom: min(-0.2rem, calc(5cqw - 1.55rem));
   inset-inline: 0;
   color: var(--muted-foreground);
   font-size: 0.84rem;
@@ -140,13 +138,13 @@
     transform: rotate(-22deg) translateY(-10%);
   }
   .scene:hover .print[data-print="1"] {
-    transform: rotate(17deg) translateY(-9%);
+    transform: rotate(15deg) translate(-4%, -9%);
   }
   .scene:hover .print[data-print="2"] {
     transform: rotate(-4deg) translateY(-10%);
   }
   .scene:hover .pocket {
-    transform: rotateX(-19deg);
+    transform: perspective(110cqw) rotateX(-19deg);
   }
   .scene:hover .caption {
     color: var(--foreground);
