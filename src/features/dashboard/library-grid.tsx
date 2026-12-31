@@ -19,8 +19,10 @@ import { toast } from "sonner"
 import { LemonMark } from "@/components/brand"
 import { Button } from "@/components/ui/button"
 import { Pagination } from "@/components/ui/pagination"
+import { ArchiveButton } from "@/features/media/archive-button"
 import { MediaCard } from "@/features/media/media-card"
 import { MediaDialog } from "@/features/media/media-dialog"
+import { useFileSelection } from "@/features/media/use-file-selection"
 import { useMutation } from "@/hooks/use-mutation"
 import { request } from "@/lib/client"
 import type { MediaStats, PageInfo } from "@/lib/contracts"
@@ -130,20 +132,13 @@ export function LibraryGrid({
 }: GridProps) {
   const router = useRouter()
   const [active, setActive] = useState<string | null>(null)
-  const [selecting, setSelecting] = useState(false)
-  const [ids, setIds] = useState<string[]>([])
+  const { selected, selecting, all, forCard, start, finish, toggleAll } = useFileSelection(media)
   const [details, setDetails] = useState<LibraryItem | null>(null)
   const [add, setAdd] = useState<string[] | null>(null)
   const { pending, run } = useMutation()
-  const selected = media.filter((item) => ids.includes(item.id))
   const picked = selected.map((item) => item.id)
   const starred = selected.length > 0 && selected.every((item) => item.favorite)
   const { total } = pagination
-
-  function finish() {
-    setSelecting(false)
-    setIds([])
-  }
 
   function star() {
     run(async () => {
@@ -191,7 +186,7 @@ export function LibraryGrid({
         <div className="flex flex-wrap items-center gap-2">
           <Refresh />
           {media.length > 0 && (
-            <Button variant="outline" onClick={() => (selecting ? finish() : setSelecting(true))}>
+            <Button variant="outline" onClick={() => (selecting ? finish() : start())}>
               <IconSquareCheck />
               {selecting ? "Cancel" : "Select"}
             </Button>
@@ -210,16 +205,16 @@ export function LibraryGrid({
           <span className="mr-auto px-2 text-sm font-semibold" aria-live="polite">
             {picked.length} selected
           </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() =>
-              setIds(picked.length === media.length ? [] : media.map((item) => item.id))
-            }
-          >
+          <Button size="sm" variant="ghost" onClick={toggleAll}>
             <IconSelectAll />
-            {picked.length === media.length ? "Clear" : "Select page"}
+            {all ? "Clear" : "Select page"}
           </Button>
+          <ArchiveButton
+            items={selected}
+            name={collection?.name ?? "Lemon selection"}
+            label="ZIP"
+            compact
+          />
           <Button size="sm" variant="outline" disabled={!picked.length || pending} onClick={star}>
             {starred ? <IconStarOff /> : <IconStar />}
             {starred ? "Unstar" : "Star"}
@@ -266,18 +261,8 @@ export function LibraryGrid({
               onDetails: () => setDetails(item),
               onAdd: () => setAdd([item.id]),
               onRemove: collection ? () => remove([item.id]) : undefined,
-              selection: selecting
-                ? {
-                    checked: ids.includes(item.id),
-                    toggle: () =>
-                      setIds((prev) =>
-                        prev.includes(item.id)
-                          ? prev.filter((id) => id !== item.id)
-                          : [...prev, item.id],
-                      ),
-                  }
-                : undefined,
             }}
+            selection={forCard(item.id)}
           />
         ))}
       </section>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { errorMessage, uploadFile } from "@/lib/client"
+import { downloadBlob, errorMessage, uploadFile } from "@/lib/client"
 import { MAX_FILE_SIZE } from "@/lib/media"
 import type { Frame, Mark } from "./composition"
 import { type ImageDocument, outputName } from "./image-source"
@@ -32,12 +32,7 @@ export function Exports({ image, frame, marks, signedIn }: Props) {
         await navigator.clipboard.write([new ClipboardItem({ "image/png": output() })])
         toast.success("Image copied.")
       } else if (action === "download") {
-        const url = URL.createObjectURL(await output())
-        const a = document.createElement("a")
-        a.href = url
-        a.download = name
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(url), 30000)
+        downloadBlob(await output(), name)
       } else {
         const blob = await output()
         if (blob.size > MAX_FILE_SIZE)

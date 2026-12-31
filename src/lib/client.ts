@@ -56,13 +56,18 @@ export async function uploadFile(file: File, visibility: Visibility) {
   return media
 }
 
-export function saveConfig(config: ShareXConfig) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(config, null, 2)], { type: "application/octet-stream" }),
-  )
+export function downloadBlob(data: Blob, name: string) {
+  const url = URL.createObjectURL(data)
   const link = document.createElement("a")
   link.href = url
-  link.download = "lemon.sxcu"
+  link.download = name
   link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+
+export function saveConfig(config: ShareXConfig) {
+  downloadBlob(
+    new Blob([JSON.stringify(config, null, 2)], { type: "application/octet-stream" }),
+    "lemon.sxcu",
+  )
 }

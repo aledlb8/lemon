@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import type { APIRequestContext, Page } from "@playwright/test"
 import sharp from "sharp"
 import type { MediaItem, Visibility } from "@/lib/contracts"
@@ -270,6 +271,130 @@ test("session uploads and collection writes reject missing, cross-origin and for
     expect((await after.json()).collections).toEqual([
       expect.objectContaining({ name: "Only mine", count: 0, shareToken: null }),
     ])
+  } finally {
+    await cleanup(owner)
+  }
+})
+
+test("a guest can download public picks as a ZIP and missing files never yield a partial archive", async ({
+  page,
+  request,
+}) => {
+  const owner = request
+  expect(
+    (
+      await owner.post("/api/auth/login", {
+        data: { identifier: "curator", password: testPassword },
+      })
+    ).ok(),
+  ).toBe(true)
+  try {
+    const one = await upload(owner, "cover.png", "public")
+    const two = await upload(owner, "studio.png", "public")
+    const secret = await upload(owner, "secret.png", "private")
+    const created = await owner.post("/api/collections", {
+      data: { name: "My picks", ids: [one.id, two.id, secret.id] },
+    })
+    const { collection } = await created.json()
+    const shared = await owner.patch(`/api/collections/${collection.id}`, {
+      data: { action: "share", enabled: true },
+    })
+    const { shareToken } = (await shared.json()).collection
+    const downloads: string[] = []
+    page.on("request", (req) => {
+      if (req.url().endsWith("/download")) downloads.push(req.url())
+    })
+    await page.goto(`/c/${shareToken}`)
+    await button(page, "Select files").click()
+    await button(page, "Select cover.png").click()
+    await expect(page.getByText("1 selected")).toBeVisible()
+    const zip = page.waitForEvent("download")
+    await button(page, "Download ZIP").click()
+    const saved = await zip
+    expect(saved.suggestedFilename()).toBe("My picks.zip")
+    const bytes = await readFile(await saved.path())
+    expect(bytes.readUInt32LE(0)).toBe(0x04034b50)
+    expect(bytes.includes("cover.png")).toBe(true)
+    expect(bytes.includes("studio.png")).toBe(false)
+    expect(bytes.includes("secret.png")).toBe(false)
+    expect(bytes.includes((await sample("cover.png")).buffer)).toBe(true)
+    expect(downloads).toHaveLength(1)
+    await button(page, "Cancel").click()
+    expect(
+      (await owner.patch(`/api/media/${one.id}`, { data: { visibility: "private" } })).ok(),
+    ).toBe(true)
+    const unexpected: string[] = []
+    page.on("download", (file) => unexpected.push(file.suggestedFilename()))
+    await button(page, "Download ZIP").click()
+    await expect(
+      page.getByText("Couldn’t download cover.png. Refresh and try again."),
+    ).toBeVisible()
+    expect(unexpected).toHaveLength(0)
+    expect(downloads.some((url) => url.includes(secret.id))).toBe(false)
+  } finally {
+    await cleanup(owner)
+  }
+})
+
+test("drop and paste require review, and retrying collection membership reuses the upload", async ({
+  page,
+}) => {
+  await signIn(page, "curator")
+  const owner = page.request
+  try {
+    await button(page, "New collection").click()
+    await page.getByLabel("Name", { exact: true }).fill("Website drafts")
+    await button(page, "Create collection").click()
+    await expect(page.getByRole("heading", { name: "Website drafts" })).toBeVisible()
+    const send = (method: "paste" | "drop", target: "input" | "main" = "main") =>
+      page.evaluate(
+        ({ method, target }) => {
+          const transfer = new DataTransfer()
+          transfer.items.add(new File(["Hello Lemon"], `${method}.txt`, { type: "text/plain" }))
+          const event = new Event(method, { bubbles: true, cancelable: true })
+          Object.defineProperty(event, method === "paste" ? "clipboardData" : "dataTransfer", {
+            value: transfer,
+          })
+          const element =
+            target === "input"
+              ? document.querySelector("search input")
+              : document.querySelector("main")
+          return element?.dispatchEvent(event)
+        },
+        { method, target },
+      )
+    expect(await send("paste", "input")).toBe(true)
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    expect(await send("drop")).toBe(false)
+    await expect(page.getByRole("dialog")).toContainText("drop.txt")
+    await button(page, "Cancel").click()
+    expect(await send("paste")).toBe(false)
+    await expect(page.getByRole("dialog")).toContainText("paste.txt")
+    expect(await library(owner)).toHaveLength(0)
+    await page.route(
+      "**/api/collections/*",
+      (route) => route.fulfill({ status: 503, json: { error: "Try linking again." } }),
+      { times: 1 },
+    )
+    await button(page, "Upload 1 file").click()
+    await expect(page.getByRole("dialog")).toContainText("Saved to All files. Try linking again.")
+    const [first] = await library(owner)
+    expect(first?.originalName).toBe("paste.txt")
+    await button(page, "Retry remaining").click()
+    await button(page, "Done").click()
+    await expect(page.getByRole("link", { name: "paste.txt", exact: true })).toBeVisible()
+    expect((await library(owner)).map((item) => item.id)).toEqual([first?.id])
+    await action(page, "paste.txt", "Remove from collection")
+    await expect(page.getByText("This collection is empty")).toBeVisible()
+    await page.getByRole("link", { name: "Browse library" }).click()
+    await action(page, "paste.txt", "Add to collection")
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /Website drafts/ })
+      .click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await page.getByRole("link", { name: "Website drafts", exact: true }).click()
+    await expect(page.getByRole("link", { name: "paste.txt", exact: true })).toBeVisible()
   } finally {
     await cleanup(owner)
   }

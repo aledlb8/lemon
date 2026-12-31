@@ -44,16 +44,23 @@ type Management = {
   onDetails: () => void
   onTag: (tag: string) => void
   onRemove?: () => void
-  selection?: { checked: boolean; toggle: () => void }
 }
 
 type MediaCardProps = {
+  selection?: { checked: boolean; toggle: () => void }
   eager: boolean
   showVisibility: boolean
   onPreview: (id: string) => void
 } & ({ item: MediaItem; manage?: never } | { item: LibraryItem; manage: Management })
 
-export function MediaCard({ item, manage, eager, showVisibility, onPreview }: MediaCardProps) {
+export function MediaCard({
+  item,
+  manage,
+  selection,
+  eager,
+  showVisibility,
+  onPreview,
+}: MediaCardProps) {
   const { pending, run } = useMutation()
   const { copy } = useCopyToClipboard()
   const actions = useRef<HTMLButtonElement>(null)
@@ -64,7 +71,6 @@ export function MediaCard({ item, manage, eager, showVisibility, onPreview }: Me
   const kind = previewKind(item.contentType)
   const isPublic = visibility === "public"
   const target = isPublic ? "private" : "public"
-  const selection = manage?.selection
 
   function toggle() {
     run(async () => {
