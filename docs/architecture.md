@@ -37,7 +37,7 @@ inside the server boundary. Use `"use client"` at the point that needs browser A
 - MongoDB rate counters use a digest of the operation, time window and identity. They work
   across server instances. `429` responses include `Retry-After`. Self-hosted proxies should
   overwrite the configured IP header before forwarding requests.
-- Lists use one-based pages sorted by creation time and ID. Project only fields required by
+- Lists use one-based pages and break sorting ties by ID. Project only fields required by
   the view. Batch user lookups per page and compute account-wide statistics independently of
   the displayed page.
 
@@ -56,7 +56,8 @@ Removal of an invitation requires it to remain unused at deletion time.
 
 1. `POST /api/upload` checks rate limits and authenticates the upload key. Header-based requests
    authenticate before the multipart body is read. The multipart envelope has a bounded allowance
-   above the file size limit.
+   above the file size limit. Browser uploads and Studio saves use the authenticated session
+   at `POST /api/media`. Both paths converge at the same validation, detection and storage code.
 2. The server detects content type from bytes, writes a randomized path to the private store
    and creates a media record. A failed database insert triggers a compensating delete. Investigate
    an `Orphaned upload` log by checking that path against MongoDB before manual cleanup.
@@ -68,6 +69,24 @@ Removal of an invitation requires it to remain unused at deletion time.
    image optimization and is served with `no-store`.
 5. Deletion removes stored objects before metadata. The [upgrade guide](upgrade.md) covers
    legacy objects, verification and recovery.
+
+## Libraries, collections and Studio
+
+- `src/lib/library.ts` defines filter URLs, selection limits and the owner-only projection.
+  `listLibrary` scopes every search to the account and treats search terms as literal text.
+  The public gallery and file pages use `mediaInfo`. Keep personal notes, tags and stars out
+  of those responses, even when a public item belongs to a shared collection.
+- The collections API verifies membership against the owner before writes. An atomic set union
+  enforces the size limit even when two devices add files concurrently. File deletion pulls
+  membership references. Collection deletion never removes media.
+- A collection link identifies a live view. Every visit resolves the token against an active
+  account and queries only the owner's current public members. Revocation clears the token
+  and re-enabling generates a different one. Public file URLs retain their own visibility rules.
+- Studio accepts a known postcard, an authorized media ID or a local image. Its canvas uses
+  normalized source coordinates to keep marks aligned across aspect ratios and preview scales.
+  Exports render at a bounded size into a fresh PNG. Saving an edit explicitly selects private
+  visibility. ZIP downloads read the existing download endpoints sequentially in the browser.
+  No server-side archive or public object URL is created.
 
 ## Verification
 

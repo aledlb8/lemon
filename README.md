@@ -1,8 +1,18 @@
 # Lemon
 
-An invite-only file host for [ShareX](https://getsharex.com/docs/custom-uploader).
-Share screenshots and files from your desktop, browse your gallery and decide which uploads
-appear on your public profile. Administrators can issue invitations and manage accounts.
+Lemon is an image editor, a personal file library and a way to share curated collections.
+Visitors can use Studio and open shared collections. Library accounts require an invitation.
+Upload from the browser or connect [ShareX](https://getsharex.com/docs/custom-uploader).
+
+- **Studio** — Open a local image or paste a screenshot. Frame it, annotate it and export a PNG.
+- **Library** — Find a file by name, note or tag. Star favorites, filter uploads and organize a selection.
+- **Collections** — Share public files through one revocable link. Recipients can review a selection,
+  copy individual links or download originals as a ZIP.
+
+Try [Studio](https://lemon-uploader.vercel.app/studio) or explore the
+[Italian summer collection](https://lemon-uploader.vercel.app/c/italy).
+See the [product guide](docs/product.md) for shortcuts, visibility rules and limits, and
+[photo credits](docs/postcards.md) for the sample images.
 
 **Upgrading an existing instance?** Follow the [upgrade guide](docs/upgrade.md) first.
 Older versions used a public Blob store, including for uploads marked private in Lemon.
@@ -32,14 +42,14 @@ to let someone else register.
 
 ## Connect ShareX
 
-1. Save `lemon.sxcu` during registration or choose **Download config** on your dashboard.
+1. Save `lemon.sxcu` during registration or open **ShareX settings** and choose **Download config**.
    Keep this file private. It contains your upload key.
 2. Import the file in ShareX and select Lemon as your custom image or file uploader.
 3. Set your default visibility before uploading. New accounts start with **Public**.
    Changing the default leaves previous files unchanged.
 
 Lemon stores a hash of the key. Generating a new configuration replaces the old key after
-confirmation. While a newly generated key is visible on the page, downloading the configuration
+confirmation. While a newly generated key is visible in the dialog, downloading the configuration
 again reuses it. Update every device after rotation.
 
 To test another client, provide `APP_ORIGIN` and `LEMON_UPLOAD_KEY` in the shell environment
