@@ -127,7 +127,10 @@ test("Studio saves a separate private PNG and checks access before serving its s
     expect(guest.status()).toBe(307)
     expect(guest.headers().location).toContain("/login")
     expect(await guest.text()).not.toContain(media.originalName)
+    await page.route("**/api/media?kind=image**", (route) => route.abort(), { times: 1 })
     await button(page, "Open from library").click()
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Could not connect")
+    await button(page, "Try again").click()
     await expect(button(page, "Edit local-lemon.png")).toBeVisible()
     const search = page.getByLabel("Search library images")
     await search.fill("absent")
@@ -143,4 +146,28 @@ test("Studio saves a separate private PNG and checks access before serving its s
   } finally {
     expect((await page.request.delete(`/api/media/${media.id}`)).ok()).toBe(true)
   }
+})
+
+test("sample picks remain usable when clipboard access is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new DOMException("Clipboard unavailable", "NotAllowedError")
+        },
+      },
+    })
+  })
+  await page.goto("/c/italy")
+  await button(page, "Select files").click()
+  await button(page, "Select Blue Grotto").click()
+  await button(page, "Select Lemon grove").click()
+  await button(page, "Copy links").click()
+  const text = await page.getByRole("textbox", { name: "Selected links", exact: true }).inputValue()
+  expect(text.split("\n")).toHaveLength(2)
+  expect(text).toContain("/studio?sample=06435")
+  expect(text).toContain("/studio?sample=06475")
+  await page.keyboard.press("Escape")
+  await expect(button(page, "Select Blue Grotto")).toHaveAttribute("aria-pressed", "true")
 })

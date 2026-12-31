@@ -21,7 +21,7 @@ export function PostcardFolder() {
                 alt=""
                 src={postcardSrc(card.id)}
                 fill
-                priority
+                loading="eager"
                 className="scale-[1.16] object-cover"
               />
             </span>

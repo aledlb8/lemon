@@ -17,12 +17,16 @@ type Props = { onPick: (source: StudioSource) => void }
 function Images({ onPick }: Props) {
   const [result, setResult] = useState<Page | null>(null)
   const [error, setError] = useState("")
-  const [page, setPage] = useState(1)
-  const [query, setQuery] = useState("")
+  const [filter, setFilter] = useState({ page: 1, query: "" })
   const [input, setInput] = useState("")
 
   useEffect(() => {
-    const params = new URLSearchParams({ kind: "image", limit: "12", q: query, page: String(page) })
+    const params = new URLSearchParams({
+      kind: "image",
+      limit: "12",
+      q: filter.query,
+      page: String(filter.page),
+    })
     const controller = new AbortController()
     request<Page>(`/api/media?${params}`, "GET", undefined, controller.signal)
       .then((data) => {
@@ -32,15 +36,12 @@ function Images({ onPick }: Props) {
         if (!controller.signal.aborted) setError(errorMessage(err))
       })
     return () => controller.abort()
-  }, [page, query])
+  }, [filter])
 
-  function search(value: string) {
-    setInput(value)
-    if (query === value.trim()) return
-    setQuery(value.trim())
-    setPage(1)
-    setError("")
+  function load(page: number, query = filter.query) {
     setResult(null)
+    setError("")
+    setFilter({ query, page })
   }
 
   return (
@@ -49,14 +50,14 @@ function Images({ onPick }: Props) {
         className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          search(input)
+          load(1, input.trim())
         }}
       >
         <Input
           value={input}
           onChange={(e) => {
             setInput(e.target.value)
-            if (!e.target.value) search("")
+            if (!e.target.value && filter.query) load(1, "")
           }}
           placeholder="Search your images"
           aria-label="Search library images"
@@ -67,16 +68,21 @@ function Images({ onPick }: Props) {
         </Button>
       </form>
       {error ? (
-        <p role="alert" className="text-destructive text-sm">
-          {error}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p role="alert" className="text-destructive text-sm">
+            {error}
+          </p>
+          <Button size="sm" variant="outline" onClick={() => load(filter.page)}>
+            Try again
+          </Button>
+        </div>
       ) : !result ? (
         <p role="status" className="text-muted-foreground py-8 text-center text-sm">
           Loading images…
         </p>
       ) : !result.media.length ? (
         <p className="text-muted-foreground py-8 text-center text-sm">
-          {query
+          {filter.query
             ? "No matching images."
             : "Your library has no images yet. Open a local image to get started."}
         </p>
@@ -114,10 +120,7 @@ function Images({ onPick }: Props) {
                 variant="outline"
                 aria-label="Previous images"
                 disabled={result.pagination.page === 1}
-                onClick={() => {
-                  setPage(result.pagination.page - 1)
-                  setResult(null)
-                }}
+                onClick={() => load(result.pagination.page - 1)}
               >
                 <IconChevronLeft />
               </Button>
@@ -132,10 +135,7 @@ function Images({ onPick }: Props) {
                 disabled={
                   result.pagination.page * result.pagination.pageSize >= result.pagination.total
                 }
-                onClick={() => {
-                  setPage(result.pagination.page + 1)
-                  setResult(null)
-                }}
+                onClick={() => load(result.pagination.page + 1)}
               >
                 <IconChevronRight />
               </Button>

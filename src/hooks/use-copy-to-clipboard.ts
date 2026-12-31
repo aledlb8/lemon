@@ -15,9 +15,11 @@ export function useCopyToClipboard() {
       setCopiedId(id)
       timer.current = setTimeout(() => setCopiedId(null), 2000)
       toast.success("Copied to clipboard.")
+      return true
     } catch {
       setCopiedId(null)
       toast.error("Clipboard unavailable. Copy the text manually.")
+      return false
     }
   }
 

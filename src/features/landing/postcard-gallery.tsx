@@ -67,7 +67,7 @@ export function PostcardGallery({ name }: { name: string }) {
                   src={postcardSrc(card.id)}
                   alt={card.alt}
                   fill
-                  priority={index === 0}
+                  preload={index === 0}
                   className="scale-[1.16] object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.21]"
                 />
                 {pick && (
@@ -103,7 +103,7 @@ export function PostcardGallery({ name }: { name: string }) {
               key={card.id}
               alt={card.alt}
               fill
-              priority
+              loading="eager"
               className="object-contain"
             />
           </div>

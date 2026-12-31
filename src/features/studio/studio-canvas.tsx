@@ -83,7 +83,7 @@ export function StudioCanvas({ source, frame, tool, color, text, marks, commit }
 
   function press(event: PointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0 || pointer.current !== null) return
-    const p = point(event)
+    const p = point(event, tool === "cover")
     if (!p) return
     setCursor(null)
     pointer.current = event.pointerId
