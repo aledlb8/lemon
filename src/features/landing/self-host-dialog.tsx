@@ -33,7 +33,7 @@ export function SelfHostDialog() {
       description="Run your own invite-only instance."
       className="max-w-2xl"
       trigger={
-        <Button variant="outline">
+        <Button variant="ghost" className="text-muted-foreground">
           <IconServer /> Self-host
         </Button>
       }

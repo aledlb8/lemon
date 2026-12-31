@@ -1,9 +1,9 @@
 "use client"
 
-import { IconLemon } from "@tabler/icons-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { type FormEvent, useState, useTransition } from "react"
+import { Brand } from "@/components/brand"
 import { Button } from "@/components/ui/button"
 import { FormInput } from "@/components/ui/form-input"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
@@ -63,13 +63,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-md content-center gap-6 px-5 py-12">
-      <Link
-        prefetch={false}
-        href="/"
-        className="text-primary inline-flex items-center justify-self-center gap-1 font-semibold"
-      >
-        <IconLemon aria-hidden="true" /> Lemon
-      </Link>
+      <Brand className="justify-self-center" />
       {uploadKey ? (
         <RegistrationComplete uploadKey={uploadKey} />
       ) : (
@@ -79,7 +73,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               {register ? "Create your account" : "Welcome back"}
             </h1>
             <p className="text-muted-foreground text-sm">
-              {register ? "You’ll need an invite code to join." : "Sign in to manage your uploads."}
+              {register ? "You’ll need an invite code to join." : "Sign in to your library."}
             </p>
           </div>
           <p className="text-muted-foreground hidden text-center text-sm noscript:block">

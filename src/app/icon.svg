@@ -1,7 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 100 100">
   <title>Lemon</title>
-  <rect width="64" height="64" rx="16" fill="#171713"/>
-  <path fill="#adcf70" d="M28 16C20 16 15 12 14 6c8-1 14 3 14 10Z"/>
-  <path fill="#ffbc35" d="M44 10c5-3 9 1 9 5 9 14-5 37-29 37-3 5-11 2-11-3C2 35 19 9 44 10Z"/>
-  <path d="M19 33c2-6 7-11 14-14" fill="none" stroke="#fff2b6" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#222419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M62 25C45 28 35 15 33 6c15-2 27 1 31 15 4-10 16-14 25-10-5 13-13 17-27 14Z" fill="#75bc61"/>
+    <path d="M64 24c-7 1-13-4-17-7"/>
+    <path d="M8 70c-6-8-2-13 2-18 4-19 27-35 53-29 8 2 13-5 19 2s0 12 5 18c13 23-11 49-41 49-14 0-24-5-32-15-2-2-5-3-6-7Z" fill="#ffde32"/>
+    <path d="M18 52c2-6 8-12 13-14" stroke="#fff9a5" stroke-width="5"/>
+    <path d="M36 56c5 15 26 14 32-4"/>
+    <path d="m32 58 7-4m25-4 7 3" stroke-width="3"/>
+    <ellipse cx="42" cy="46" rx="3.3" ry="6.7" transform="rotate(-8 42 46)" fill="#222419" stroke="none"/>
+    <ellipse cx="59" cy="44" rx="3.3" ry="6.7" transform="rotate(-8 59 44)" fill="#222419" stroke="none"/>
+    <path d="m25 65-1 1m5 3-1 1m46-10 1 1m-6 4 1 1" stroke-width="3"/>
+  </g>
 </svg>

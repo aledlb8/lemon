@@ -9,7 +9,7 @@ import { Button } from "./button"
 type DialogProps = {
   title: string
   description: string
-  trigger: ReactNode
+  trigger?: ReactNode
   children: ReactNode
   className?: string
   open?: boolean
@@ -27,17 +27,19 @@ export function Dialog({
 }: DialogProps) {
   return (
     <Primitive.Root open={open} onOpenChange={onOpenChange}>
-      <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>
+      {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
-        <Primitive.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
+        <Primitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[3px]" />
         <Primitive.Content
           className={cn(
-            "bg-background fixed top-1/2 left-1/2 z-50 grid max-h-[88dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-2xl border p-5 shadow-xl outline-none sm:p-6",
+            "bg-card fixed top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] max-h-[88dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-2xl border p-5 shadow-xl outline-none sm:p-6",
             className,
           )}
         >
           <div className="space-y-1 pr-10">
-            <Primitive.Title className="text-xl font-semibold">{title}</Primitive.Title>
+            <Primitive.Title className="text-xl font-semibold tracking-tight">
+              {title}
+            </Primitive.Title>
             <Primitive.Description className="text-muted-foreground text-sm">
               {description}
             </Primitive.Description>

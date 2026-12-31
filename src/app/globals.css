@@ -1,5 +1,11 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
+  --font-editorial: "Fraunces Variable", Georgia, serif;
+  --color-lemon: #ffdf32;
+  --color-ink: #1e211a;
+  --color-highlight: var(--highlight);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -31,25 +37,63 @@
 
 :root {
   --radius: 0.625rem;
+  color-scheme: light;
+  --background: #faf9f4;
+  --foreground: #1e211a;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #1e211a;
+  --primary-foreground: #fff;
+  --secondary: #efeee7;
+  --secondary-foreground: var(--foreground);
+  --muted: #efeee7;
+  --muted-foreground: #60625b;
+  --accent: #eaeae2;
+  --accent-foreground: var(--foreground);
+  --highlight: #fff1a2;
+  --destructive: #a32825;
+  --border: #e2e2d8;
+  --input: #c6c7bc;
+  --ring: #296749;
+}
+
+[data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.77 0.16 70);
-  --primary-foreground: oklch(0.28 0.07 46);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #181a18;
+  --foreground: #f7f7ef;
+  --card: #222522;
+  --primary: #f7f7ef;
+  --primary-foreground: #1e211a;
+  --secondary: #30332e;
+  --muted: #30332e;
+  --muted-foreground: #b3b5aa;
+  --accent: #3e423b;
+  --highlight: #524719;
+  --destructive: #ff9993;
+  --border: #393c34;
+  --input: #565a50;
+  --ring: #ffe24d;
+}
+
+.checkerboard {
+  background: repeating-conic-gradient(#eee 0 25%, white 0 50%) 50% / 14px 14px;
+}
+
+::selection {
+  color: #1e211a;
+  background: #ffe65d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root *,
+  :root *::before,
+  :root *::after {
+    scroll-behavior: auto;
+    transition-duration: 0s;
+    animation-duration: 0s;
+  }
 }
 
 @theme {
@@ -70,6 +114,11 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  button:enabled,
+  select,
+  summary {
+    cursor: pointer;
   }
   :focus-visible {
     @apply outline-2 outline-offset-4 outline-ring;
