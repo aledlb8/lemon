@@ -118,6 +118,13 @@ test("reviewing, retrying and organizing a browser batch never rotates the Share
     })
     expect(sharex.ok()).toBe(true)
     expect((await sharex.json()).visibility).toBe("public")
+    await page.goto("/u/curator")
+    await expect(button(page, "Preview first.png")).toBeVisible()
+    await page.getByRole("link", { name: "View as visitor" }).click()
+    await expect(page.getByText("Visitor preview")).toBeVisible()
+    await expect(button(page, "Preview first.png")).toHaveCount(0)
+    await expect(button(page, "Preview sharex.png")).toBeVisible()
+    expect(await (await request.get("/u/curator?view=private")).text()).not.toContain("first.png")
   } finally {
     await cleanup(client)
   }
