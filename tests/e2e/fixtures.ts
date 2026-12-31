@@ -5,9 +5,8 @@ type App = Awaited<ReturnType<typeof startTestApp>>
 
 export const test = base.extend<object, { app: App }>({
   app: [
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright requires destructuring for fixtures without dependencies.
-    async ({}, use) => {
-      const app = await startTestApp()
+    async ({ browserName }, use) => {
+      const app = await startTestApp(browserName === "webkit")
       try {
         await use(app)
       } finally {
@@ -16,6 +15,7 @@ export const test = base.extend<object, { app: App }>({
     },
     { scope: "worker", timeout: 120_000 },
   ],
+  ignoreHTTPSErrors: async ({ app }, use) => use(app.origin.startsWith("https://")),
   baseURL: async ({ app }, use) => use(app.origin),
 })
 

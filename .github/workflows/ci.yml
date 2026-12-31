@@ -34,5 +34,5 @@ jobs:
       - run: bun run check
       - run: bun run test:integration
       - run: bun run build
-      - run: bun run playwright install --with-deps chromium --only-shell
-      - run: bun run test:e2e
+      - run: bun run playwright install --with-deps --only-shell chromium firefox webkit
+      - run: bun run test:e2e --browser=all

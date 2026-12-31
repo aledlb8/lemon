@@ -75,4 +75,7 @@ Use `bun run check` during development. Add a focused test for each behavior cha
 `bun run test:integration` for concurrency, schema, migration and storage changes. For changes
 that affect routes or UI, run `bun run build` and `bun run test:e2e`. The browser suite uses
 a temporary database, loopback server and local Blob simulator. It also checks mobile layouts
-and runs axe on key pages. The [README](../README.md) lists installation prerequisites.
+and runs axe on key pages. CI runs the suite in Chromium, Firefox and WebKit. WebKit
+uses HTTPS for account operations so the browser sends Secure cookies. Public video
+tests use an anonymous browser on loopback HTTP because the media loader can reject
+local certificates. The [README](../README.md) lists installation prerequisites.

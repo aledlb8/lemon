@@ -92,13 +92,19 @@ an anonymous access check and a download using a staging store before switching 
 | `bun run test:integration`                         | MongoDB standalone and replica set, setup scripts, storage and migration behavior.      |
 | `bun run build`                                    | Production compilation. Rebuild before browser tests after changing the app.            |
 | `bun run playwright install chromium --only-shell` | Installs the browser used by the test suite. Add `--with-deps` on a clean Linux runner. |
-| `bun run test:e2e`                                 | Runs Playwright and accessibility checks against an isolated production server.         |
+| `bun run test:e2e`                                 | Runs Playwright and accessibility checks in Chromium on an isolated production server.  |
+| `bun run test:e2e --browser=all`                   | Repeats the suite in Chromium, Firefox and WebKit, as in CI.                            |
 | `bun audit`                                        | Checks packages in the lockfile against published advisories.                           |
 
 Tests use temporary local databases and a local Blob HTTP simulator. The first integration
 run downloads the MongoDB server binary unless `MONGOMS_SYSTEM_BINARY` points to a compatible
-local binary. Browser tests need a production build and Chromium. No cloud credentials are
-required for the test suite.
+local binary. Browser tests need a production build. No cloud credentials are required.
+
+For all three browsers, install OpenSSL 3 or later on the command path and run
+`bun run playwright install --only-shell chromium firefox webkit`. WebKit uses a loopback
+HTTPS proxy for authenticated requests. Its temporary certificate stays in memory.
+The tests leave the system trust store untouched. The [video samples](tests/fixtures)
+are local and contain no user content.
 
 See [architecture and conventions](docs/architecture.md) and the
 [verification workflow](.github/workflows/ci.yml).
