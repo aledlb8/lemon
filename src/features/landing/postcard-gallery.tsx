@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { FullImage } from "@/features/media/full-image"
 import { Lightbox } from "@/features/media/lightbox"
 import { SharedActions } from "@/features/media/shared-actions"
 import { useFileSelection } from "@/features/media/use-file-selection"
@@ -97,16 +98,7 @@ export function PostcardGallery({ name }: { name: string }) {
         actions={(card) => <PostcardActions card={card} compact />}
       >
         {(card) => (
-          <div className="relative h-[min(70dvh,48rem)]">
-            <Image
-              src={postcardSrc(card.id)}
-              key={card.id}
-              alt={card.alt}
-              fill
-              loading="eager"
-              className="object-contain"
-            />
-          </div>
+          <FullImage key={card.id} src={postcardSrc(card.id)} alt={card.alt} mode="dialog" />
         )}
       </Lightbox>
     </>

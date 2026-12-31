@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react"
 import type { MediaItem } from "@/lib/contracts"
 import { fileExtension, previewKind } from "@/lib/media"
 import { cn } from "@/lib/utils"
+import { FullImage } from "./full-image"
 
 type PreviewProps = {
   eager?: boolean
@@ -63,7 +64,14 @@ export function MediaPreview({ item, eager = false, mode = "page" }: PreviewProp
 
   if (!kind || failed) {
     return (
-      <span className="bg-muted/30 text-muted-foreground flex h-full min-h-36 flex-col items-center justify-center gap-3 rounded-lg p-4 text-center text-sm">
+      <span
+        className={cn(
+          "flex min-h-36 flex-col items-center justify-center gap-3 rounded-xl p-4 text-center text-sm",
+          mode === "dialog"
+            ? "bg-card text-card-foreground"
+            : "bg-muted/30 text-muted-foreground h-full",
+        )}
+      >
         {failed ? <IconPhotoOff className="size-9" /> : <IconFileText className="size-9" />}
         <span>
           {failed ? "Preview unavailable" : fileExtension(item.originalName).toUpperCase()}
@@ -94,27 +102,31 @@ export function MediaPreview({ item, eager = false, mode = "page" }: PreviewProp
         preload="metadata"
         onError={() => setFailed(true)}
         aria-label={item.originalName}
-        className="mx-auto max-h-[min(75dvh,calc(100dvh-7rem))] w-full object-contain"
+        className={cn(
+          "mx-auto w-full rounded-xl object-contain",
+          mode === "dialog" ? "max-h-full" : "max-h-[min(75dvh,calc(100dvh-7rem))]",
+        )}
       />
     )
   }
 
   // Direct, unoptimized requests retain session cookies and bypass Next's shared image cache.
+  if (!compact)
+    return (
+      <FullImage src={src} alt={item.originalName} mode={mode} onError={() => setFailed(true)} />
+    )
+
   return (
-    <span className={cn("relative block w-full", compact ? "h-full" : "h-[min(65dvh,48rem)]")}>
+    <span className="relative block size-full">
       <Image
-        src={compact ? `${src}?size=thumb` : src}
+        src={`${src}?size=thumb`}
         alt={item.originalName}
         fill
         unoptimized
-        loading={compact && !eager ? "lazy" : "eager"}
+        loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : undefined}
         onError={() => setFailed(true)}
-        className={
-          compact
-            ? "object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
-            : "object-contain"
-        }
+        className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
       />
     </span>
   )

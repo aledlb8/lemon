@@ -1,16 +1,9 @@
-import {
-  IconArrowLeft,
-  IconDownload,
-  IconFile,
-  IconPhoto,
-  IconVideo,
-  IconWand,
-} from "@tabler/icons-react"
+import { IconDownload, IconEye, IconLock, IconWand } from "@tabler/icons-react"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
+import { PublicHeader } from "@/components/public-header"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { FileName } from "@/features/media/file-name"
 import { MediaPreview } from "@/features/media/media-preview"
 import { StorageNotice } from "@/features/media/storage-notice"
 import { formatDate, formatSize } from "@/lib/formatting"
@@ -50,52 +43,56 @@ export default async function FilePage({ params }: Props) {
   const { file, viewer } = await loadFile((await params).id)
   const item = mediaInfo(file)
   const kind = previewKind(item.contentType)
-  const Icon = kind === "image" ? IconPhoto : kind === "video" ? IconVideo : IconFile
+  const Visibility = item.visibility === "public" ? IconEye : IconLock
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col items-start gap-6 px-5 py-8 lg:py-12">
-      <Button variant="ghost" size="sm" asChild>
-        <Link href={viewer ? "/dashboard" : "/"}>
-          <IconArrowLeft /> {viewer ? "Dashboard" : "Lemon"}
-        </Link>
-      </Button>
-      <Card className="w-full border-2">
-        <CardHeader className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 space-y-2">
-            <CardTitle>
-              <h1 className="flex items-center gap-2 break-all text-2xl font-semibold">
-                <Icon className="size-6 shrink-0" />
-                {item.originalName}
-              </h1>
-            </CardTitle>
-            <CardDescription className="flex flex-wrap items-center gap-2">
-              <Badge variant={item.visibility === "public" ? "default" : "secondary"}>
+    <div className="mx-auto max-w-5xl px-4 sm:px-8">
+      <PublicHeader signedIn={!!viewer} showStudio={kind !== "image"} />
+      <main className="space-y-5 py-6 sm:space-y-6 sm:py-9">
+        <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <FileName key={item.id} name={item.originalName} />
+            <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 capitalize">
+                <Visibility className="size-4" />
                 {item.visibility}
-              </Badge>
+              </span>
               <span>{formatSize(item.size)}</span>
-              <span>·</span>
-              <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
-            </CardDescription>
+              <time dateTime={item.createdAt} title={formatDate(item.createdAt)}>
+                {new Date(item.createdAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                  timeZone: "UTC",
+                })}
+              </time>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex shrink-0 gap-2 md:pt-1">
             {kind === "image" && (
-              <Button asChild variant="outline">
+              <Button
+                asChild
+                variant="outline"
+                className="max-sm:flex-1 max-sm:px-2 max-sm:text-[.8125rem]"
+              >
                 <Link prefetch={false} href={`/studio?file=${item.id}`}>
                   <IconWand /> Open in Studio
                 </Link>
               </Button>
             )}
-            <Button asChild>
+            <Button
+              asChild
+              variant="lemon"
+              className="max-sm:flex-1 max-sm:px-2 max-sm:text-[.8125rem]"
+            >
               <a href={`/api/media/${item.id}/download`}>
                 <IconDownload /> Download
               </a>
             </Button>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {item.hasPublicCopy && <StorageNotice />}
-          <MediaPreview item={item} />
-        </CardContent>
-      </Card>
-    </main>
+        </header>
+        {item.hasPublicCopy && <StorageNotice />}
+        <MediaPreview item={item} />
+      </main>
+    </div>
   )
 }

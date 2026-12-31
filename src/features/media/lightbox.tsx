@@ -36,7 +36,7 @@ export function Lightbox<T extends { id: string }>({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/90" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/90 backdrop-blur-lg" />
         <Dialog.Content
           aria-describedby={undefined}
           className="fixed top-1/2 left-1/2 z-50 w-[95vw] max-w-6xl -translate-x-1/2 -translate-y-1/2 outline-none"
@@ -50,8 +50,11 @@ export function Lightbox<T extends { id: string }>({
             if (event.key === "ArrowRight" && next) onSelect(next.id)
           }}
         >
-          {children(current)}
-          <div className="bg-card mx-auto mt-4 flex max-w-2xl items-center gap-1 rounded-xl border p-1.5 sm:gap-2 sm:p-2">
+          {/* Keep navigation in place as different image ratios and video metadata load. */}
+          <div className="grid h-[min(80dvh,124vw,calc(100dvh-8rem),60rem)] grid-cols-1 grid-rows-1 place-items-center">
+            {children(current)}
+          </div>
+          <div className="bg-card mx-auto mt-3 flex max-w-2xl flex-wrap items-center gap-1 rounded-xl border p-1.5 shadow-lg sm:mt-4 sm:flex-nowrap sm:gap-2 sm:p-2">
             <Button
               size="icon"
               variant="secondary"
@@ -62,7 +65,8 @@ export function Lightbox<T extends { id: string }>({
               <IconChevronLeft />
             </Button>
             <Dialog.Title
-              className="min-w-0 flex-1 truncate text-center text-sm"
+              className="min-w-0 truncate text-center text-sm max-sm:order-first max-sm:w-full max-sm:px-1.5 max-sm:py-1 sm:flex-1"
+              title={title(current)}
               aria-live="polite"
             >
               {title(current)}
@@ -70,6 +74,7 @@ export function Lightbox<T extends { id: string }>({
             <Button
               size="icon"
               variant="secondary"
+              className="max-sm:mr-auto"
               aria-label="Next file"
               disabled={!next}
               onClick={() => next && onSelect(next.id)}

@@ -36,8 +36,8 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-8">
       <PublicHeader signedIn={!!user} />
-      <main className="space-y-8">
-        <header className="space-y-4 pt-10 pb-2 sm:pt-14">
+      <main className="space-y-6 sm:space-y-8">
+        <header className="space-y-3 pt-7 sm:space-y-4 sm:pt-14 sm:pb-2">
           <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
             <IconFolderFilled
               color={COLLECTION_COLORS[collection.color]}
@@ -47,11 +47,11 @@ export default async function CollectionPage({ params, searchParams }: PageProps
             <span aria-hidden="true">·</span>
             {count} {count === 1 ? "file" : "files"}
           </p>
-          <h1 className="font-editorial text-5xl leading-[1.1] font-medium tracking-[-.05em] italic wrap-anywhere sm:text-6xl">
+          <h1 className="font-editorial text-[clamp(2.25rem,11vw,3rem)] leading-[1.1] font-medium tracking-[-.05em] italic wrap-anywhere sm:text-6xl">
             {collection.name}
           </h1>
           {collection.description && (
-            <p className="text-muted-foreground max-w-xl leading-relaxed whitespace-pre-line wrap-anywhere">
+            <p className="text-muted-foreground max-w-xl text-pretty leading-relaxed whitespace-pre-line wrap-anywhere">
               {collection.description}
             </p>
           )}

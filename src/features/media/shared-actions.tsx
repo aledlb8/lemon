@@ -34,7 +34,7 @@ export function SharedActions({ items, name, pagination, selection }: Props) {
     if (!(await copy(text))) setManual(text)
   }
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2 max-sm:[&>button]:text-[.8125rem]">
       {manual && (
         <Dialog
           title="Copy selected links"
