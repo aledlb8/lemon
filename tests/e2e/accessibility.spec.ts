@@ -1,0 +1,61 @@
+import AxeBuilder from "@axe-core/playwright"
+import type { Page } from "@playwright/test"
+import { expect, signIn, test } from "./fixtures"
+
+async function checkPage(page: Page) {
+  await page.evaluate(() => document.fonts.ready)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  )
+  expect(overflow, page.url()).toBeLessThanOrEqual(0)
+  for (const table of await page.getByRole("table").all()) {
+    const clipped = await table.evaluate(
+      (element) => element.scrollWidth > (element.parentElement?.clientWidth ?? 0),
+    )
+    expect(clipped, "Table actions should fit without horizontal scrolling").toBe(false)
+  }
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze()
+  const failures = result.violations.map(({ id, nodes }) => ({
+    id,
+    targets: nodes.map((node) => node.target),
+  }))
+  expect(failures, page.url()).toEqual([])
+}
+
+test("public pages and setup instructions fit small screens and pass accessibility checks", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto("/")
+  await checkPage(page)
+  await page.getByRole("button", { name: "Self-host" }).click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await checkPage(page)
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Self-host" })).toBeFocused()
+  await page.goto("/register")
+  await checkPage(page)
+  await page.goto("/login")
+  await checkPage(page)
+})
+
+test("dashboard and admin screens meet accessibility and mobile layout checks", async ({
+  page,
+}) => {
+  await signIn(page, "admin")
+  await checkPage(page)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await checkPage(page)
+  await page.getByRole("button", { name: "admin@example.test" }).click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await checkPage(page)
+  await page.keyboard.press("Escape")
+  await page.goto("/admin/users")
+  await expect(page.getByRole("table")).toBeVisible()
+  await checkPage(page)
+  await page.goto("/admin/invites")
+  await expect(page.getByRole("heading", { name: "Invite management" })).toBeVisible()
+  await checkPage(page)
+})
