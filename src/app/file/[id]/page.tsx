@@ -1,8 +1,13 @@
-import { IconArrowLeft, IconDownload, IconFile, IconPhoto, IconVideo } from "@tabler/icons-react"
+import {
+  IconArrowLeft,
+  IconDownload,
+  IconFile,
+  IconPhoto,
+  IconVideo,
+  IconWand,
+} from "@tabler/icons-react"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound, redirect } from "next/navigation"
-import { cache } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,27 +15,12 @@ import { MediaPreview } from "@/features/media/media-preview"
 import { StorageNotice } from "@/features/media/storage-notice"
 import { formatDate, formatSize } from "@/lib/formatting"
 import { previewKind } from "@/lib/media"
-import { getSessionUser } from "@/server/auth/session"
 import { appOrigin } from "@/server/http/origin"
-import { canViewMedia } from "@/server/media/access"
-import { findMedia, mediaInfo } from "@/server/media/queries"
-import { isLegacySourceMissing } from "@/server/media/storage"
+import { loadFile } from "@/server/media/load-file"
+import { mediaInfo } from "@/server/media/queries"
 import { UserModel } from "@/server/models/user"
 
 type Props = PageProps<"/file/[id]">
-
-// Metadata and the page must use the same access decision and storage check.
-const loadFile = cache(async (id: string) => {
-  const file = await findMedia(id)
-  if (!file) notFound()
-  const viewer = await getSessionUser()
-  if (!canViewMedia(viewer, file)) {
-    if (!viewer) redirect("/login")
-    notFound()
-  }
-  if (await isLegacySourceMissing(file)) notFound()
-  return { file, viewer }
-})
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
@@ -86,11 +76,20 @@ export default async function FilePage({ params }: Props) {
               <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
             </CardDescription>
           </div>
-          <Button asChild>
-            <a href={`/api/media/${item.id}/download`}>
-              <IconDownload /> Download
-            </a>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {kind === "image" && (
+              <Button asChild variant="outline">
+                <Link prefetch={false} href={`/studio?file=${item.id}`}>
+                  <IconWand /> Open in Studio
+                </Link>
+              </Button>
+            )}
+            <Button asChild>
+              <a href={`/api/media/${item.id}/download`}>
+                <IconDownload /> Download
+              </a>
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           {item.hasPublicCopy && <StorageNotice />}

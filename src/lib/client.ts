@@ -1,4 +1,6 @@
 import type { FormEvent } from "react"
+import type { MediaItem, Visibility } from "./contracts"
+import { MAX_FILE_SIZE } from "./media"
 import type { ShareXConfig } from "./sharex"
 
 export function formValues(event: FormEvent<HTMLFormElement>) {
@@ -23,21 +25,35 @@ export async function request<T = { ok: true }>(
       method,
       ...(body === undefined
         ? {}
-        : {
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(body),
-          }),
+        : body instanceof FormData
+          ? { body }
+          : {
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(body),
+            }),
     })
   } catch {
     throw new Error("Could not connect. Check your connection and try again.")
   }
   const data = await response.json().catch(() => null)
+  if (response.status === 413)
+    throw new Error("This file exceeds the upload limit. Try a smaller file.")
   if (!response.ok || !data) {
     throw new Error(
       typeof data?.error === "string" ? data.error : "Request failed. Please try again.",
     )
   }
   return data
+}
+
+export async function uploadFile(file: File, visibility: Visibility) {
+  if (!file.size) throw new Error("This file is empty.")
+  if (file.size > MAX_FILE_SIZE) throw new Error("This file is larger than 4.5 MB.")
+  const body = new FormData()
+  body.set("file", file)
+  body.set("visibility", visibility)
+  const { media } = await request<{ media: MediaItem }>("/api/media", "POST", body)
+  return media
 }
 
 export function saveConfig(config: ShareXConfig) {
