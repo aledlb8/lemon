@@ -18,11 +18,13 @@ export async function request<T = { ok: true }>(
   path: string,
   method: Method,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   let response: Response
   try {
     response = await fetch(path, {
       method,
+      signal,
       ...(body === undefined
         ? {}
         : body instanceof FormData

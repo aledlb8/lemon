@@ -22,6 +22,7 @@ import {
 } from "./composition"
 import { Exports } from "./exports"
 import { FrameControls } from "./frame-controls"
+import { ImagePicker } from "./image-picker"
 import { type ImageDocument, openImage, type StudioSource } from "./image-source"
 import { StudioCanvas } from "./studio-canvas"
 import { ToolHint, Tools } from "./tools"
@@ -39,7 +40,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const starter = useRef(source)
   const version = useRef(0)
-  const [next, setNext] = useState<File | null>(null)
+  const [next, setNext] = useState<File | StudioSource | null>(null)
 
   useEffect(() => {
     const id = ++version.current
@@ -60,7 +61,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
       if (
         isTextInput(event.target) ||
         !(event.ctrlKey || event.metaKey) ||
-        document.querySelector('[role="alertdialog"]')
+        document.querySelector('[role="dialog"],[role="alertdialog"]')
       )
         return
       const key = event.key.toLowerCase()
@@ -72,7 +73,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
     return () => window.removeEventListener("keydown", keydown)
   }, [])
 
-  async function replace(file: File) {
+  async function replace(file: File | StudioSource) {
     const id = ++version.current
     try {
       const doc = await openImage(file)
@@ -88,7 +89,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
     }
   }
 
-  function choose(files: File[]) {
+  function choose(files: (File | StudioSource)[]) {
     const file = files[0]
     if (!file) return
     if (files.length > 1) toast.info("Studio opens one image at a time.")
@@ -99,9 +100,12 @@ export function Studio({ source, initialTool, signedIn }: Props) {
   const size = image ? layout(image.canvas, frame) : null
   return (
     <div className="mx-auto max-w-[110rem] px-3 sm:px-7 lg:px-10">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b py-3 sm:py-5">
-        <div className="flex items-center gap-3">
-          <Brand href={signedIn ? "/dashboard" : "/"} className="text-[1.5rem] [&_img]:size-9" />
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b py-3 sm:py-5">
+        <div className="flex items-center gap-3 max-[365px]:gap-1.5">
+          <Brand
+            href={signedIn ? "/dashboard" : "/"}
+            className="text-[1.5rem] max-[365px]:text-[1.15rem] [&_img]:size-9 max-[365px]:[&_img]:size-7"
+          />
           <span aria-hidden="true" className="text-input text-2xl font-light">
             /
           </span>
@@ -116,7 +120,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
       </header>
       <main className="pb-8">
         <div className="flex flex-wrap items-center justify-between gap-2 py-4 sm:py-6">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <Button
               variant="outline"
               title="Open image"
@@ -125,10 +129,11 @@ export function Studio({ source, initialTool, signedIn }: Props) {
               className="px-2.5 sm:px-4"
             >
               <IconPhotoPlus />
-              <span>
+              <span className={signedIn ? "hidden min-[390px]:inline" : undefined}>
                 Open<span className="hidden sm:inline"> image</span>
               </span>
             </Button>
+            {signedIn && <ImagePicker onPick={(item) => choose([item])} />}
             <input
               type="file"
               ref={input}
@@ -141,7 +146,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
               }}
             />
             <span
-              className="text-muted-foreground hidden max-w-44 truncate text-sm md:block lg:max-w-60"
+              className="text-muted-foreground hidden max-w-40 truncate text-sm md:block lg:max-w-44 xl:max-w-60"
               title={image?.name}
             >
               {image?.name}
