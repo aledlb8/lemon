@@ -88,7 +88,7 @@ function Images({ onPick }: Props) {
         </p>
       ) : (
         <>
-          <div className="grid max-h-[50dvh] grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {result.media.map((item, index) => (
               <button
                 key={item.id}

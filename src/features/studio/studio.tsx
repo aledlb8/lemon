@@ -100,7 +100,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
   const size = image ? layout(image.canvas, frame) : null
   return (
     <div className="mx-auto max-w-[110rem] px-3 sm:px-7 lg:px-10">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b py-3 sm:py-5">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b py-3">
         <div className="flex items-center gap-3 max-[365px]:gap-1.5">
           <Brand
             href={signedIn ? "/dashboard" : "/"}
@@ -118,9 +118,9 @@ export function Studio({ source, initialTool, signedIn }: Props) {
           </Button>
         </div>
       </header>
-      <main className="pb-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 py-4 sm:py-6">
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+      <main className="pb-5">
+        <div className="flex items-center justify-between gap-2 py-4 sm:gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
             <Button
               variant="outline"
               title="Open image"
@@ -146,7 +146,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
               }}
             />
             <span
-              className="text-muted-foreground hidden max-w-40 truncate text-sm md:block lg:max-w-44 xl:max-w-60"
+              className="text-muted-foreground hidden min-w-0 truncate text-sm md:block"
               title={image?.name}
             >
               {image?.name}
@@ -154,11 +154,11 @@ export function Studio({ source, initialTool, signedIn }: Props) {
           </div>
           <Exports image={image} frame={frame} marks={marks} signedIn={signedIn} />
         </div>
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:gap-6">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:gap-6">
           <section
             aria-label="Canvas"
             className={cn(
-              "relative flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-[size:16px_16px] p-2 sm:gap-5 sm:p-5 lg:min-h-[min(74dvh,54rem)]",
+              "relative flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-[size:16px_16px] p-2 sm:gap-4 sm:p-4 lg:min-h-[clamp(28rem,100dvh-10.5rem,54rem)]",
               dragging && "border-ring",
             )}
           >
@@ -174,7 +174,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
               hasPrevious={!!marks.length}
               hasNext={!!future.length}
             />
-            <div className="mx-1 grid min-h-[clamp(16rem,42dvh,28rem)] grow place-items-center [container-type:size] sm:mx-3 md:min-h-[24rem]">
+            <div className="mx-1 grid min-h-[clamp(14rem,38dvh,24rem)] grow place-items-center [container-type:size] sm:mx-2 md:min-h-[24rem] lg:min-h-[16rem]">
               {image ? (
                 <StudioCanvas
                   key={tool}
@@ -192,7 +192,7 @@ export function Studio({ source, initialTool, signedIn }: Props) {
                 </p>
               )}
             </div>
-            <div className="bg-background/85 mx-auto w-fit rounded-lg p-1.5">
+            <div className="bg-background/95 mx-auto w-fit rounded-lg p-1.5">
               <ToolHint tool={tool} sample={!!image?.sample} />
             </div>
             {dragging && (
@@ -202,9 +202,9 @@ export function Studio({ source, initialTool, signedIn }: Props) {
               </div>
             )}
           </section>
-          <div className="grid content-start gap-4">
+          <div className="grid min-w-0 content-start gap-2.5">
             <FrameControls frame={frame} onChange={setFrame} />
-            <div className="text-muted-foreground space-y-3 px-2 text-[.82rem]">
+            <div className="text-muted-foreground space-y-1.5 px-2 text-[.8125rem]">
               {size && (
                 <p className="flex items-center justify-between">
                   <span>PNG export</span>
@@ -213,11 +213,11 @@ export function Studio({ source, initialTool, signedIn }: Props) {
                   </span>
                 </p>
               )}
-              <p className="flex gap-2 leading-relaxed">
+              <p className="flex gap-2 leading-5 text-pretty">
                 <IconShieldCheck className="mt-0.5 size-4.5 shrink-0" />
                 {signedIn
-                  ? "Edits stay in your browser. Save a private copy to add the finished PNG to your library."
-                  : "Your images stay in this browser. Download a PNG to keep your edits."}
+                  ? "Edit locally or save a private PNG to your library."
+                  : "Edits stay in this browser. Download a PNG to keep them."}
               </p>
             </div>
           </div>
