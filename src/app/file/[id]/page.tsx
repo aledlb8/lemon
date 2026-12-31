@@ -87,7 +87,7 @@ export default async function FilePage({ params }: Props) {
             </CardDescription>
           </div>
           <Button asChild>
-            <a href={`/api/media/${item.id}/download`} download={item.originalName}>
+            <a href={`/api/media/${item.id}/download`}>
               <IconDownload /> Download
             </a>
           </Button>

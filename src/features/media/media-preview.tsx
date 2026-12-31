@@ -34,11 +34,15 @@ function VideoThumbnail({ src, onError }: { src: string; onError: () => void }) 
     <span ref={container} className="bg-muted/50 relative grid h-full place-items-center">
       {visible && (
         <video
-          src={`${src}#t=0.1`}
+          src={src}
           inert
           playsInline
           muted
           preload="metadata"
+          onLoadedMetadata={({ currentTarget: video }) => {
+            // Some WebKit ports send a media fragment as part of the HTTP path.
+            if (video.duration > 0.1 && video.seekable.length) video.currentTime = 0.1
+          }}
           onError={onError}
           className="pointer-events-none absolute inset-0 size-full object-cover"
         />
