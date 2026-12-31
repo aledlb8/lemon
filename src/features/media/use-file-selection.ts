@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import type { MediaItem } from "@/lib/contracts"
 
-export function useFileSelection<T extends MediaItem>(items: T[]) {
+export function useFileSelection<T extends { id: string }>(items: readonly T[]) {
   const [ids, setIds] = useState<string[] | null>(null)
   const selecting = ids !== null
   const selected = items.filter((item) => ids?.includes(item.id))

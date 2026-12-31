@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { PublicHeader } from "@/components/public-header"
 import { PostcardGallery } from "@/features/landing/postcard-gallery"
-import { ArchiveButton } from "@/features/media/archive-button"
 import { Gallery } from "@/features/media/gallery"
 import { COLLECTION_COLORS } from "@/lib/library"
 import { POSTCARDS } from "@/lib/postcards"
@@ -59,8 +58,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
         </header>
         {sample ? (
           <>
-            <ArchiveButton items={POSTCARDS} name={example.name} />
-            <PostcardGallery />
+            <PostcardGallery name={example.name} />
             <a
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm underline-offset-4 hover:underline"
               target="_blank"
