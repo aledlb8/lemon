@@ -116,5 +116,14 @@ HTTPS proxy for authenticated requests. Its temporary certificate stays in memor
 The tests leave the system trust store untouched. The [video samples](tests/fixtures)
 are local and contain no user content.
 
+### Review the interface
+
+After building, run `bun run test:e2e tests/e2e/layout.spec.ts --browser=all`.
+The layout tests check individual controls, toolbar alignment, preview bounds and
+long filenames. They save PNGs under `test-results/layout-*/` for each browser.
+Review them at native resolution before releasing a design change. Full-page
+screenshots show the overall layout, while dialog screenshots show the viewport.
+The next Playwright run replaces the output directory.
+
 See [architecture and conventions](docs/architecture.md) and the
 [verification workflow](.github/workflows/ci.yml).
