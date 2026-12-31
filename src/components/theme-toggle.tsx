@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button"
 function toggleTheme() {
   const root = document.documentElement
   const theme = root.dataset.theme === "dark" ? "light" : "dark"
+  // Commit the new palette in one frame before restoring hover transitions.
+  root.dataset.switchingTheme = ""
   root.dataset.theme = theme
+  root.getBoundingClientRect()
+  delete root.dataset.switchingTheme
+
   try {
     localStorage.setItem("lemon-theme", theme)
   } catch {

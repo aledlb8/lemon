@@ -77,6 +77,10 @@
   --ring: #ffe24d;
 }
 
+:root[data-switching-theme] .transition-colors {
+  transition-property: none;
+}
+
 .checkerboard {
   background: repeating-conic-gradient(#eee 0 25%, white 0 50%) 50% / 14px 14px;
 }

@@ -19,7 +19,7 @@ async function checkPage(page: Page) {
     .analyze()
   const failures = result.violations.map(({ id, nodes }) => ({
     id,
-    targets: nodes.map((node) => node.target),
+    targets: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
   }))
   expect(failures, page.url()).toEqual([])
 }
@@ -67,7 +67,19 @@ test("Studio, the sample collection and upload controls support compact screens 
   await page.goto("/studio")
   await expect(page.locator("canvas")).toBeVisible()
   await checkPage(page)
-  await page.getByRole("button", { name: "Switch color theme" }).click()
+  const theme = page.getByRole("button", { name: "Switch color theme" })
+  const changingColors = await theme.evaluate((button: HTMLButtonElement) => {
+    button.click()
+    // Read in the same frame. A later scan can miss a low-contrast intermediate palette.
+    return document
+      .getAnimations()
+      .flatMap((animation) =>
+        animation instanceof CSSTransition && animation.transitionProperty.endsWith("color")
+          ? [animation.transitionProperty]
+          : [],
+      )
+  })
+  expect(changingColors).toEqual([])
   await page.getByRole("button", { name: "Text", exact: true }).click()
   await checkPage(page)
   await page.goto("/c/italy")
