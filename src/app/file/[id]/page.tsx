@@ -2,6 +2,7 @@ import { IconArrowLeft, IconDownload, IconFile, IconPhoto, IconVideo } from "@ta
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
+import { cache } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,17 +14,30 @@ import { getSessionUser } from "@/server/auth/session"
 import { appOrigin } from "@/server/http/origin"
 import { canViewMedia } from "@/server/media/access"
 import { findMedia, mediaInfo } from "@/server/media/queries"
+import { isLegacySourceMissing } from "@/server/media/storage"
 import { UserModel } from "@/server/models/user"
 
 type Props = PageProps<"/file/[id]">
 
+// Metadata and the page must use the same access decision and storage check.
+const loadFile = cache(async (id: string) => {
+  const file = await findMedia(id)
+  if (!file) notFound()
+  const viewer = await getSessionUser()
+  if (!canViewMedia(viewer, file)) {
+    if (!viewer) redirect("/login")
+    notFound()
+  }
+  if (await isLegacySourceMissing(file)) notFound()
+  return { file, viewer }
+})
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const file = await findMedia(id)
-  if (file?.visibility !== "public") {
-    const allowed = file && canViewMedia(await getSessionUser(), file)
+  const { file } = await loadFile(id)
+  if (file.visibility !== "public") {
     return {
-      title: allowed ? file.originalName : "File unavailable",
+      title: file.originalName,
       robots: { index: false, follow: false },
     }
   }
@@ -43,15 +57,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FilePage({ params }: Props) {
-  const { id } = await params
-  const media = await findMedia(id)
-  if (!media) notFound()
-  const viewer = await getSessionUser()
-  if (!canViewMedia(viewer, media)) {
-    if (!viewer) redirect("/login")
-    notFound()
-  }
-  const item = mediaInfo(media)
+  const { file, viewer } = await loadFile((await params).id)
+  const item = mediaInfo(file)
   const kind = previewKind(item.contentType)
   const Icon = kind === "image" ? IconPhoto : kind === "video" ? IconVideo : IconFile
   return (

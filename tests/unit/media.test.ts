@@ -7,7 +7,7 @@ import { fileExtension, previewKind } from "@/lib/media"
 import { shareXConfig } from "@/lib/sharex"
 import { canManageMedia, canViewMedia } from "@/server/media/access"
 import { byteRange, disposition } from "@/server/media/headers"
-import { validatePublicUrl } from "@/server/media/storage"
+import { isLegacySourceMissing, validatePublicUrl } from "@/server/media/storage"
 import { safeFilename } from "@/server/media/upload"
 import { offset, pageNumber, pageSize, paginate } from "@/server/pagination"
 
@@ -77,6 +77,37 @@ test("legacy blob references must stay on the exact expected Vercel path and use
     assert.throws(() => validatePublicUrl(invalid, "u/file.jpg"))
   }
   assert.throws(() => validatePublicUrl(url, "other"))
+})
+
+test("file pages check only legacy storage and recover when a source is restored", async (t) => {
+  const blobPathname = `${"a".repeat(24)}/00000000-0000-4000-8000-000000000000.png`
+  const blobUrl = `https://store.public.blob.vercel-storage.com/${blobPathname}`
+  const file = { blobUrl, blobPathname }
+  let status = 404
+  const probe = t.mock.method(globalThis, "fetch", async () => {
+    if (!status) throw new Error("Network unavailable")
+    return new Response(null, { status })
+  })
+  assert.equal(
+    await isLegacySourceMissing({ ...file, storage: "private", legacyBlobUrl: blobUrl }),
+    false,
+  )
+  assert.equal(probe.mock.callCount(), 0)
+  assert.equal(await isLegacySourceMissing(file), true)
+  const [call] = probe.mock.calls
+  assert.ok(call)
+  const [url, options] = call.arguments
+  assert.equal(String(url), blobUrl)
+  assert.ok(options)
+  assert.equal(options.method, "HEAD")
+  assert.equal(options.cache, "no-store")
+  assert.equal(options.redirect, "error")
+  assert.equal(options.headers, undefined)
+  status = 410
+  assert.equal(await isLegacySourceMissing(file), true)
+  for (status of [200, 503, 0]) assert.equal(await isLegacySourceMissing(file), false)
+  await assert.rejects(isLegacySourceMissing({ ...file, blobUrl: "https://example.com/x" }))
+  assert.equal(probe.mock.callCount(), 5)
 })
 
 test("pagination is stable at the boundaries and formatting accounts for large galleries", () => {

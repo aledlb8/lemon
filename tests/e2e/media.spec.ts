@@ -103,6 +103,24 @@ test("private uploads, previews, byte ranges, sharing and deletion", async ({
   const profile = await request.get("/u/author")
   expect(await profile.text()).toContain("lemon.png")
 
+  const [entry] = app.files
+  if (!entry) throw new Error("Missing uploaded test file")
+  const [pathname, stored] = entry
+  app.files.delete(pathname)
+  try {
+    expect((await request.get(`${api}/download`)).status()).toBe(404)
+    await page.reload()
+    await page.getByRole("button", { name: "Preview lemon.png" }).click()
+    await expect(preview.getByText("Preview unavailable")).toBeVisible()
+    await expect(preview.getByRole("link", { name: "Check file availability" })).toHaveAttribute(
+      "href",
+      new URL(url).pathname,
+    )
+    await page.keyboard.press("Escape")
+  } finally {
+    app.files.set(pathname, stored)
+  }
+
   expect((await owner.patch(api, { data: { visibility: "private" } })).status()).toBe(200)
   expect((await request.get(`${api}/og`)).status()).toBe(403)
   expect(await (await request.get("/u/author")).text()).not.toContain("lemon.png")

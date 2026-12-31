@@ -46,6 +46,21 @@ function validatePathname(pathname: string) {
   }
 }
 
+// Only check legacy links on their detail page. A gallery must never probe every object.
+// Transient storage errors should leave the normal preview and download available to retry.
+export async function isLegacySourceMissing(file: StoredFile) {
+  if (file.storage === "private") return false
+  validatePathname(file.blobPathname)
+  const url = validatePublicUrl(file.blobUrl, file.blobPathname)
+  const response = await fetch(url, {
+    method: "HEAD",
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(2500),
+  }).catch(() => null)
+  return response?.status === 404 || response?.status === 410
+}
+
 export async function writeBlob(pathname: string, bytes: Uint8Array, contentType: string) {
   validatePathname(pathname)
   const blob = await put(pathname, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), {
@@ -78,7 +93,8 @@ export async function readBlob(file: StoredFile, options: ReadOptions = {}) {
   if (file.storage === "private") {
     // Resolve against the configured store, never send credentials to a URL taken from MongoDB.
     const result = await readPrivateBlob(file.blobPathname, options)
-    if (result?.statusCode !== 200) throw new HttpError(502, "Stored file is unavailable.")
+    if (!result) throw new HttpError(404, "Stored file is unavailable.")
+    if (result.statusCode !== 200) throw new HttpError(502, "Stored file is unavailable.")
     return { stream: result.stream, headers: result.headers }
   }
 

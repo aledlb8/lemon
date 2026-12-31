@@ -16,6 +16,7 @@ async function login(client: APIRequestContext, identifier: string) {
 
 test("redirects and unknown resources use their HTTP status before streaming", async ({
   request,
+  page,
 }) => {
   const dashboard = await request.get("/dashboard", { maxRedirects: 0 })
   expect.soft(dashboard.status()).toBe(307)
@@ -23,6 +24,10 @@ test("redirects and unknown resources use their HTTP status before streaming", a
   for (const path of ["/u/missing", "/file/000000000000000000000000", "/file/invalid"]) {
     expect.soft((await request.get(path)).status(), path).toBe(404)
   }
+  await page.goto("/file/000000000000000000000000")
+  await expect(page.getByRole("heading", { name: "File unavailable" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Download" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Back to Lemon" })).toHaveAttribute("href", "/")
 })
 
 test("malformed payloads and IDs are client errors with predictable responses", async ({

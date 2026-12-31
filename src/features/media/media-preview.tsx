@@ -2,6 +2,7 @@
 
 import { IconFileText, IconPhotoOff, IconPlayerPlayFilled } from "@tabler/icons-react"
 import Image from "next/image"
+import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import type { MediaItem } from "@/lib/contracts"
 import { fileExtension, previewKind } from "@/lib/media"
@@ -12,7 +13,7 @@ type PreviewProps = {
   mode?: "card" | "dialog" | "page"
 }
 
-function VideoThumbnail({ src }: { src: string }) {
+function VideoThumbnail({ src, onError }: { src: string; onError: () => void }) {
   const container = useRef<HTMLSpanElement>(null)
   const [visible, setVisible] = useState(false)
 
@@ -38,6 +39,7 @@ function VideoThumbnail({ src }: { src: string }) {
           playsInline
           muted
           preload="metadata"
+          onError={onError}
           className="pointer-events-none absolute inset-0 size-full object-cover"
         />
       )}
@@ -61,13 +63,22 @@ export function MediaPreview({ item, mode = "page" }: PreviewProps) {
         <span>
           {failed ? "Preview unavailable" : fileExtension(item.originalName).toUpperCase()}
         </span>
-        {!compact && <span>Download the file to open it.</span>}
+        {!compact && !failed && <span>Download the file to open it.</span>}
+        {failed && mode === "dialog" && (
+          <Link
+            href={`/file/${item.id}`}
+            prefetch={false}
+            className="text-primary underline underline-offset-4"
+          >
+            Check file availability
+          </Link>
+        )}
       </span>
     )
   }
 
   if (kind === "video") {
-    if (compact) return <VideoThumbnail src={src} />
+    if (compact) return <VideoThumbnail src={src} onError={() => setFailed(true)} />
 
     return (
       // biome-ignore lint/a11y/useMediaCaption: Uploaded videos do not include a separate caption track.
