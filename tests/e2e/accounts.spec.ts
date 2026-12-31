@@ -35,19 +35,24 @@ test("a phone user can register, edit the account, revoke other sessions and sig
   await page.getByRole("button", { name: "Download config" }).click()
   expect((await firstConfig).suggestedFilename()).toBe("lemon.sxcu")
   await page.getByRole("link", { name: "Go to dashboard" }).click()
-  await expect(page.getByRole("heading", { name: "Welcome back, newuser" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "All files" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "new@example.test" })).toBeVisible()
 
   const session = (await page.context().cookies()).find((cookie) => cookie.name === "lemon_session")
   expect(session).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" })
   const other = await browser.newContext({ baseURL: app.origin })
   try {
     const oldPage = await other.newPage()
-    await signIn(oldPage, "newuser")
+    await signIn(oldPage, "newuser", "new@example.test")
+    await page.getByRole("button", { name: "Open library menu" }).click()
+    await page.getByRole("button", { name: "ShareX settings" }).click()
     await page.getByRole("button", { name: "private", exact: true }).click()
     await expect(page.getByRole("button", { name: "private", exact: true })).toHaveAttribute(
       "aria-pressed",
       "true",
     )
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
     await page.getByRole("button", { name: "new@example.test" }).click()
     const dialog = page.getByRole("dialog")
     await expect(dialog).toContainText("private")
@@ -67,6 +72,7 @@ test("a phone user can register, edit the account, revoke other sessions and sig
     expect((await updated.json()).user.username).toBe("updated-name")
     expect((await page.request.get("/api/admin/users")).status()).toBe(403)
     await dialog.getByRole("button", { name: "Close" }).click()
+    await page.getByRole("button", { name: "Open library menu" }).click()
     await page.getByRole("button", { name: "Sign out" }).click()
     await expect(page).toHaveURL(`${app.origin}/login`)
     expect((await page.request.get("/api/user/settings")).status()).toBe(401)
@@ -85,7 +91,9 @@ test("network failures leave forms and visibility controls usable", async ({ pag
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Could not connect")
   await expect(submit).toBeEnabled()
   await submit.click()
-  await expect(page.getByRole("heading", { name: "Welcome back, author" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "All files" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "author@example.test" })).toBeVisible()
+  await page.getByRole("button", { name: "ShareX settings" }).click()
   await page.route("**/api/user/settings", (route) =>
     route.fulfill({ status: 503, json: { error: "Test unavailable" } }),
   )
@@ -98,6 +106,7 @@ test("network failures leave forms and visibility controls usable", async ({ pag
 
 test("downloading a displayed key again does not rotate it", async ({ page }) => {
   await signIn(page, "admin")
+  await page.getByRole("button", { name: "ShareX settings" }).click()
   const download = page.getByRole("button", { name: "Download config" })
   let rotations = 0
   page.on("request", (req) => {

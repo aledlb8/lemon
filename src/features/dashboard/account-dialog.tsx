@@ -1,6 +1,6 @@
 "use client"
 
-import { IconEdit, IconLock, IconSettings } from "@tabler/icons-react"
+import { IconEdit, IconLock } from "@tabler/icons-react"
 import { type FormEvent, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -168,12 +168,15 @@ export function AccountDialog({ user, stats }: { user: Account; stats: MediaStat
       title="Account overview"
       description="Manage your profile and password, and review your uploads."
       trigger={
-        <button
-          type="button"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 min-h-7 max-w-full cursor-pointer break-all text-left text-sm font-medium underline-offset-4 hover:underline"
+        <Button
+          size="icon"
+          variant="secondary"
+          aria-label={user.email}
+          title={`Account · ${user.email}`}
+          className="size-10 rounded-full bg-[#cae8ca] font-bold uppercase text-ink hover:bg-[#bce0bc] sm:size-10"
         >
-          <IconSettings aria-hidden="true" className="size-4 shrink-0" /> {user.email}
-        </button>
+          {user.username.slice(0, 2)}
+        </Button>
       }
     >
       <AccountDetails user={user} stats={stats} />

@@ -71,7 +71,7 @@ export function InviteDialog(props: InvitePage) {
       title="Your invite codes"
       description="Each code can be used once."
       trigger={
-        <Button variant="outline">
+        <Button variant="ghost" className="px-3">
           <IconGift /> {count} invite{count === 1 ? "" : "s"}
         </Button>
       }

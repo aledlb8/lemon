@@ -97,7 +97,7 @@ function KeySettings({ origin, hasKey }: { origin: string; hasKey: boolean }) {
               </Button>
             </>
           ) : (
-            <p>New keys are displayed only until you leave this page.</p>
+            <p>New keys are displayed only until you close this dialog.</p>
           )}
         </div>
       </CardContent>

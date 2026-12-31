@@ -10,6 +10,7 @@ export function LemonMark({ className }: { className?: string }) {
       width={44}
       height={44}
       unoptimized
+      loading="eager"
       className={cn("size-10", className)}
     />
   )

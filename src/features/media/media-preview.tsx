@@ -9,6 +9,7 @@ import { fileExtension, previewKind } from "@/lib/media"
 import { cn } from "@/lib/utils"
 
 type PreviewProps = {
+  eager?: boolean
   item: MediaItem
   mode?: "card" | "dialog" | "page"
 }
@@ -54,7 +55,7 @@ function VideoThumbnail({ src, onError }: { src: string; onError: () => void }) 
   )
 }
 
-export function MediaPreview({ item, mode = "page" }: PreviewProps) {
+export function MediaPreview({ item, eager = false, mode = "page" }: PreviewProps) {
   const [failed, setFailed] = useState(false)
   const kind = previewKind(item.contentType)
   const compact = mode === "card"
@@ -106,7 +107,8 @@ export function MediaPreview({ item, mode = "page" }: PreviewProps) {
         alt={item.originalName}
         fill
         unoptimized
-        loading={compact ? "lazy" : "eager"}
+        loading={compact && !eager ? "lazy" : "eager"}
+        fetchPriority={eager ? "high" : undefined}
         onError={() => setFailed(true)}
         className={
           compact

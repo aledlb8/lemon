@@ -21,10 +21,11 @@ export const test = base.extend<object, { app: App }>({
 
 export { expect }
 
-export async function signIn(page: Page, username: string) {
+export async function signIn(page: Page, username: string, email = `${username}@example.test`) {
   await page.goto("/login")
   await page.getByLabel("Email or username").fill(username)
   await page.getByLabel("Password", { exact: true }).fill(testPassword)
   await page.getByRole("button", { name: "Sign in" }).click()
-  await expect(page.getByRole("heading", { name: `Welcome back, ${username}` })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "All files", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: email, exact: true })).toBeVisible()
 }

@@ -13,38 +13,26 @@ type GalleryProps = {
   media: MediaItem[]
   pagination: PageInfo
   basePath: string
-  showVisibility?: boolean
-  editable?: boolean
+  showVisibility: boolean
 }
 
-export function Gallery({
-  media,
-  pagination,
-  basePath,
-  showVisibility = true,
-  editable = false,
-}: GalleryProps) {
+export function Gallery({ media, pagination, basePath, showVisibility }: GalleryProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
-
   return (
     <>
-      <section aria-label="Files" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {media.length === 0 && (
+      <section aria-label="Files" className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {!media.length && (
           <EmptyState
             icon={IconUpload}
             title={showVisibility ? "No uploads yet" : "No public uploads yet"}
-            description={
-              editable
-                ? "Send something from ShareX to get started."
-                : "There are no files to display."
-            }
+            description="There are no files to display."
           />
         )}
-        {media.map((item) => (
+        {media.map((item, index) => (
           <MediaCard
             key={item.id}
             item={item}
-            editable={editable}
+            eager={index < 3}
             showVisibility={showVisibility}
             onPreview={setActiveId}
           />

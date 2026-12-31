@@ -17,7 +17,7 @@ async function thumbnail(stream: ReadableStream<Uint8Array>) {
   return sharp(bytes, { limitInputPixels: 40_000_000 })
     .rotate()
     .resize(640, 360, { fit: "cover", withoutEnlargement: true })
-    .webp({ quality: 76 })
+    .webp({ quality: 76, effort: 2 })
     .toBuffer()
 }
 

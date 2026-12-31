@@ -75,10 +75,12 @@ test("private uploads, previews, byte ranges, sharing and deletion", async ({
   ).toBe(403)
 
   await page.reload()
+  await page.getByRole("button", { name: "ShareX settings" }).click()
   await expect(page.getByRole("button", { name: "private", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   )
+  await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Preview lemon.png" }).click()
   const preview = page.getByRole("dialog")
   await expect(preview).toBeVisible()
@@ -92,6 +94,7 @@ test("private uploads, previews, byte ranges, sharing and deletion", async ({
 
   await page.getByRole("button", { name: "Actions for lemon.png" }).click()
   await page.getByRole("menuitem", { name: "Make public" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Make public" }).click()
   await expect(page.getByLabel("Files").getByText("public", { exact: true })).toBeVisible()
   const publicFile = await request.get(url)
   const markup = await publicFile.text()

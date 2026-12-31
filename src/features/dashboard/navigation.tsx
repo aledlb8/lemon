@@ -11,7 +11,8 @@ export function SignOut() {
   const { pending, run } = useMutation()
   return (
     <Button
-      variant="outline"
+      variant="ghost"
+      className="px-3 text-muted-foreground"
       disabled={pending}
       onClick={() =>
         run(
@@ -33,12 +34,14 @@ export function Refresh() {
   const [pending, startTransition] = useTransition()
   return (
     <Button
-      variant="outline"
-      size="sm"
+      variant="ghost"
+      aria-label="Refresh"
+      title="Refresh"
+      size="icon"
       disabled={pending}
       onClick={() => startTransition(() => router.refresh())}
     >
-      <IconRefresh className={pending ? "motion-safe:animate-spin" : ""} /> Refresh
+      <IconRefresh className={pending ? "motion-safe:animate-spin" : ""} />
     </Button>
   )
 }

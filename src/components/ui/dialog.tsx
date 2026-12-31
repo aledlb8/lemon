@@ -12,6 +12,7 @@ type DialogProps = {
   trigger?: ReactNode
   children: ReactNode
   className?: string
+  busy?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
@@ -24,6 +25,7 @@ export function Dialog({
   className,
   open,
   onOpenChange,
+  busy = false,
 }: DialogProps) {
   return (
     <Primitive.Root open={open} onOpenChange={onOpenChange}>
@@ -40,7 +42,7 @@ export function Dialog({
             <Primitive.Title className="text-xl font-semibold tracking-tight">
               {title}
             </Primitive.Title>
-            <Primitive.Description className="text-muted-foreground text-sm">
+            <Primitive.Description className="text-muted-foreground text-sm wrap-anywhere">
               {description}
             </Primitive.Description>
           </div>
@@ -50,6 +52,7 @@ export function Dialog({
               variant="ghost"
               size="icon"
               aria-label="Close"
+              disabled={busy}
               className="absolute right-4 top-4"
             >
               <IconX />
